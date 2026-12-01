@@ -23,10 +23,10 @@ from .algorithms.label_library import LABEL_TEMPLATES
 from .algorithms.rule_matcher import RuleInput, choose_rule, load_rule_params, params_dict, prototype_language
 from .algorithms.thread_status import ThreadMessage, asks_question, determine_status
 from .ml import priority_model
-from .ml.priority_model import PROMOTION_SLUG
+from .ml.priority_model import BULK_SLUGS, PROMOTION_SLUG
 from .ml.priority_rules import compute_category_priority, compute_priority
 from .nlp.bulk_mail import AUTOMATED_CAP, detect_bulk, is_urgent_notice
-from .nlp.span_filter import MAX_PLAIN_TASKS, filter_spans, has_request_cue, is_statement
+from .nlp.span_filter import MAX_PLAIN_TASKS, filter_spans, has_request_cue, is_sent_dateline, is_statement
 from .nlp.date_codes import has_conflict, resolve_phrase, resolved_datetime
 from .nlp.extractor import resolve_date
 from .nlp.register import detect_register
@@ -214,7 +214,8 @@ def classify(request: ClassifyRequest) -> ClassifyResponse:
             # match the wrong way; the bulk signal is more reliable.
             suggestion = _template_suggestion("newsletters" if bulk.newsletter else "promotions", request) or suggestion
         ignore_extracted_deadlines = bulk.automated
-    spans = filter_spans(spans, promotional=category_slug == PROMOTION_SLUG, automated=ignore_extracted_deadlines)
+    is_bulk = category_slug in BULK_SLUGS
+    spans = filter_spans(spans, promotional=is_bulk, automated=ignore_extracted_deadlines)
     automated_notice = ignore_extracted_deadlines and not is_urgent_notice(request.subject)
     if ignore_extracted_deadlines:
         for span in spans:
@@ -237,8 +238,8 @@ def classify(request: ClassifyRequest) -> ClassifyResponse:
     register = detect_register(request.subject, request.body, embedding=email_vector,
                                model=learned_models.get("register"))
     learned = _learned_priority(request, email_vector, spans, base_priority, register.register,
-                                is_promotion=category_slug == PROMOTION_SLUG,
-                                ignore_dates=ignore_extracted_deadlines or category_slug == PROMOTION_SLUG)
+                                is_promotion=is_bulk,
+                                ignore_dates=ignore_extracted_deadlines or is_bulk)
     if automated_notice:
         # Receipts, export notices and account notices: informational, at most
         # Normal. Security alerts and verification codes keep their level.
@@ -732,6 +733,16 @@ def _extract_spans(request: ClassifyRequest) -> list[Span]:
                     resolved.value <= request.received_at + RECEIPT_TIMESTAMP_SLACK
                     if resolved.has_time
                     else resolved.value.date() < received_day
+                ):
+                    continue
+                # The email's own date (a newsletter's issue date) is not a deadline.
+                if resolved.value is not None and is_sent_dateline(
+                    span_text,
+                    resolved_day=resolved.value.date(),
+                    has_time=resolved.has_time,
+                    received_day=received_day,
+                    text=text,
+                    start=raw.start,
                 ):
                     continue
                 span.resolved = resolved.value
