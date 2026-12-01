@@ -37,10 +37,11 @@ export default async function WelcomeRedirectPage(props: {
       });
     }
 
+    // CategorAIze opens on the assistant chat; mail-client users open mail.
     await redirectToEmailAccountPath(
       searchParams.mode === "mail" || user.signupIntent === "MAIL_CLIENT"
         ? "/mail"
-        : "/automation",
+        : "/assistant",
     );
   }
 
