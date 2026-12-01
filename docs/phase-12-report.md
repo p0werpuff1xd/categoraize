@@ -50,14 +50,16 @@ Model decisions recorded there and in each model card:
 | Priority scoring | Rules (category base + deadline + role + calendar, VIP floor) and learned logistic regression with top-3 "why" | `app/ml/priority_rules.py`, `app/ml/priority_model.py`, `POST /api/v1/priority` | Built; learned v1 active, rules as fallback |
 | Register detection | Rule cues (`app/data/register_cues.json`); learned logistic regression available | `app/nlp/register.py`, `POST /api/v1/register` | Built; rules active |
 | Tasks and dates | Tagger + deterministic date normalizer + calendar conflict | `app/nlp/date_codes.py`, `POST /api/v1/tasks` | Built |
-| Category discovery | Agglomerative clustering (cosine) on email vectors | `POST /api/v1/discover` | Built; web-app integration pending |
+| Category discovery | Agglomerative clustering (cosine) on email vectors | `POST /api/v1/discover` | Built; used by the web app (`utils/categoraize/discovery.ts`) |
 | PII masking | Philippine phone, government ID, card masker | `app/nlp/pii.py`, `apps/web/utils/categoraize/pii-masking.ts` | Built |
-| Email text encryption | AES-256-GCM, HKDF-SHA256 per-column keys, Prisma extension | `apps/web/utils/categoraize/field-encryption*.ts` | Built; backfill of existing rows not run |
+| Email text encryption | AES-256-GCM, HKDF-SHA256 per-column keys, Prisma extension | `apps/web/utils/categoraize/field-encryption*.ts` | Built; existing rows backfilled |
 | Row-level security | Postgres RLS, `categoraize_app` runtime role, AsyncLocalStorage tenant context | migration `20261117120000_categoraize_row_level_security`, `tenant.ts` | Built; see checklist |
 
-The new endpoints (`/tasks`, `/priority`, `/register`, `/discover`) are in the NLP
-service code but the web app does not call them yet, and the NLP service has not
-been redeployed with them.
+The web app calls `/discover` directly. It does not call `/tasks`, `/priority` or
+`/register`: `/classify` returns the same task and date spans, learned priority
+(`learned_priority`) and sender register (`sender_register`) in one request, and
+`utils/categoraize/process-email.ts` stores them. The three standalone endpoints
+stay available for evaluation and debugging.
 
 ---
 
