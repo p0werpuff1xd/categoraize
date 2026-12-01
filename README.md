@@ -141,7 +141,7 @@ Inter-annotator agreement on the same test set (blind second labeler): category 
 │   └── pyproject.toml
 ├── docs/plans/                     # implementation and deployment plans
 ├── docker/                         # Dockerfiles (inherited, extended)
-├── NORTHFLANK_DEPLOYMENT.md        # deployment guide
+├── cloudbuild.yaml                 # Cloud Build pipeline: web image → Cloud Run
 └── README.md                       # this file
 ```
 
@@ -172,7 +172,7 @@ Follow the upstream Inbox Zero setup guide at [docs.getinboxzero.com](https://do
 
 ### Deployment
 
-See [NORTHFLANK_DEPLOYMENT.md](NORTHFLANK_DEPLOYMENT.md).
+Both services run on Google Cloud Run in `asia-southeast3`. `cloudbuild.yaml` builds the web app from `docker/Dockerfile.prod` and deploys it to the `categoraize` service. The NLP service is built from `fastapi_core/Dockerfile`; see `fastapi_core/README.md`.
 
 ---
 
