@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -263,6 +264,26 @@ function CategoryCard({
               ))}
             </SelectContent>
           </Select>
+        </div>
+        <div className="flex items-center gap-2">
+          <Switch
+            id={`task-sheet-${category.id}`}
+            size="sm"
+            checked={category.showInTaskSheet}
+            disabled={update.isExecuting}
+            onCheckedChange={(checked) =>
+              update.execute({
+                categoryId: category.id,
+                showInTaskSheet: checked,
+              })
+            }
+          />
+          <label
+            htmlFor={`task-sheet-${category.id}`}
+            className="cursor-pointer"
+          >
+            Show in Task Sheet
+          </label>
         </div>
         <span>
           {category._count.classifications} emails ·{" "}

@@ -13,7 +13,10 @@ import { parseArgs } from "node:util";
 import prisma from "@/utils/prisma";
 import { createScopedLogger } from "@/utils/logger";
 import { isCategoraizeEnabled } from "@/utils/categoraize/client";
-import { embedCategoryDescription } from "@/utils/categoraize/categories";
+import {
+  defaultShowInTaskSheet,
+  embedCategoryDescription,
+} from "@/utils/categoraize/categories";
 import { classifyAndStoreEmail } from "@/utils/categoraize/process-email";
 import {
   SEED_CATEGORIES,
@@ -62,7 +65,11 @@ async function main() {
   for (const seed of SEED_CATEGORIES) {
     const category = await prisma.categorizeCategory.upsert({
       where: { emailAccountId_name: { emailAccountId, name: seed.name } },
-      create: { emailAccountId, ...seed },
+      create: {
+        emailAccountId,
+        ...seed,
+        showInTaskSheet: defaultShowInTaskSheet(seed.name),
+      },
       update: {
         description: seed.description,
         basePriority: seed.basePriority,
