@@ -161,3 +161,21 @@ def is_sent_dateline(
         and bool(_WRITTEN_DATE.search(phrase))
         and not has_deadline_marker_before(text, start)
     )
+
+
+# Sentence ends: terminal punctuation followed by space, or a line break.
+_SENTENCE_END = re.compile(r"[.!?](?=\s)|\n")
+
+
+def date_in_request_sentence(text: str, date_start: int, task_starts: Sequence[int]) -> bool:
+    """Whether a request (TASK span) starts in the same sentence as the date.
+
+    "Send me the slides today" ties the date to the request; "We shipped it
+    today! Let me know what you think" does not, so that "today" is only a date.
+    """
+    start = 0
+    for match in _SENTENCE_END.finditer(text, 0, date_start):
+        start = match.end()
+    end_match = _SENTENCE_END.search(text, date_start)
+    end = end_match.start() if end_match else len(text)
+    return any(start <= task_start < end for task_start in task_starts)

@@ -6,7 +6,7 @@ Runs without the embedding model: pytest --noconftest tests/test_newsletters_and
 from datetime import date, datetime, timedelta, timezone
 
 from app.ml.priority_rules import compute_category_priority
-from app.nlp.span_filter import is_sent_dateline
+from app.nlp.span_filter import date_in_request_sentence, is_sent_dateline
 
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
 RECEIVED_DAY = date(2026, 12, 1)
@@ -84,3 +84,29 @@ def test_a_timed_same_day_date_is_left_to_the_timestamp_rule():
         text=text,
         start=0,
     )
+
+
+def _requested(text, date_phrase, task_phrases):
+    return date_in_request_sentence(
+        text, text.index(date_phrase), [text.index(task) for task in task_phrases]
+    )
+
+
+def test_today_in_an_announcement_is_not_tied_to_a_later_request():
+    text = "We shipped the new dashboard today! Let me know what you think."
+    assert not _requested(text, "today", ["Let me know what you think"])
+
+
+def test_today_in_the_same_sentence_as_the_request_is_due():
+    text = "Hi Ana,\nPlease send me the slides today. Thanks!"
+    assert _requested(text, "today", ["send me the slides"])
+
+
+def test_taglish_request_with_ngayon_is_due():
+    text = "Pakisend ang report ngayon. Salamat po."
+    assert _requested(text, "ngayon", ["Pakisend ang report"])
+
+
+def test_a_request_on_another_line_is_not_the_same_sentence():
+    text = "Event recap from today\nReply to this email to join the next one"
+    assert not _requested(text, "today", ["Reply to this email"])
