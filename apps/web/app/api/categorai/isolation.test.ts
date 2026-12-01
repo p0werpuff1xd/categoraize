@@ -139,9 +139,30 @@ describe("CategorAIze API routes: tenant isolation", () => {
       models[model].groupBy.mockResolvedValue([]);
     }
     prisma.$queryRaw.mockResolvedValue([] as never);
+    // The Priority Inbox routes rank every account the session user owns.
+    prisma.emailAccount.findMany.mockImplementation((async (args: {
+      where: { userId: string };
+    }) =>
+      args.where.userId === "user-a"
+        ? [
+            {
+              id: "acc-a",
+              email: "a@example.com",
+              name: null,
+              image: null,
+              account: { provider: "google" },
+            },
+          ]
+        : []) as never);
+    prisma.categorizeClassification.aggregate.mockResolvedValue({
+      _count: { _all: 0 },
+      _max: { createdAt: null },
+    } as never);
     // getActiveConsent reads inside an explicit transaction (set_config first).
     prisma.$transaction.mockImplementation(((fn: unknown) =>
-      typeof fn === "function" ? fn(prisma) : Promise.all(fn as never[])) as never);
+      typeof fn === "function"
+        ? fn(prisma)
+        : Promise.all(fn as never[])) as never);
     prisma.$executeRaw.mockResolvedValue(0 as never);
   });
 
@@ -191,7 +212,9 @@ describe("User-level CategorAIze routes read only the session user", () => {
     prisma.categorizeAuditEvent.findMany.mockResolvedValue([]);
     prisma.categorizeUserConsent.findFirst.mockResolvedValue(null);
     prisma.$transaction.mockImplementation(((fn: unknown) =>
-      typeof fn === "function" ? fn(prisma) : Promise.all(fn as never[])) as never);
+      typeof fn === "function"
+        ? fn(prisma)
+        : Promise.all(fn as never[])) as never);
     prisma.$executeRaw.mockResolvedValue(0 as never);
   });
 

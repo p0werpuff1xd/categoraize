@@ -48,7 +48,10 @@ export function TeachLabelDialog({
   onTaught: () => void;
 }) {
   const { emailAccountId } = useAccount();
-  const { data, isLoading, error, mutate } = useCategoraizeClassifications();
+  // Labels belong to one account, so only that account's emails can teach it.
+  const { data, isLoading, error, mutate } = useCategoraizeClassifications({
+    accountId: emailAccountId,
+  });
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
 
@@ -59,7 +62,9 @@ export function TeachLabelDialog({
   const candidates = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return rows
-      .filter((row) => !(row.categoryId === category.id && row.isReviewedByUser))
+      .filter(
+        (row) => !(row.categoryId === category.id && row.isReviewedByUser),
+      )
       .filter(
         (row) =>
           !needle ||
@@ -71,19 +76,22 @@ export function TeachLabelDialog({
       .sort((a, b) => receivedTime(b) - receivedTime(a));
   }, [rows, query, category.id]);
 
-  const teach = useAction(teachCategoraizeLabelAction.bind(null, emailAccountId), {
-    onSuccess: ({ data: result }) => {
-      toastSuccess({
-        description: `${category.name} learned from ${result?.examples ?? 0} email${result?.examples === 1 ? "" : "s"}; ${result?.moved ?? 0} other email${result?.moved === 1 ? "" : "s"} re-sorted.`,
-      });
-      setPicked(new Set());
-      mutate();
-      onTaught();
-      onOpenChange(false);
+  const teach = useAction(
+    teachCategoraizeLabelAction.bind(null, emailAccountId),
+    {
+      onSuccess: ({ data: result }) => {
+        toastSuccess({
+          description: `${category.name} learned from ${result?.examples ?? 0} email${result?.examples === 1 ? "" : "s"}; ${result?.moved ?? 0} other email${result?.moved === 1 ? "" : "s"} re-sorted.`,
+        });
+        setPicked(new Set());
+        mutate();
+        onTaught();
+        onOpenChange(false);
+      },
+      onError: ({ error: actionError }) =>
+        toastError({ description: getActionErrorMessage(actionError) }),
     },
-    onError: ({ error: actionError }) =>
-      toastError({ description: getActionErrorMessage(actionError) }),
-  });
+  );
   const remove = useAction(
     removeCategoraizeLabelExampleAction.bind(null, emailAccountId),
     {
@@ -171,12 +179,18 @@ export function TeachLabelDialog({
               const checked = picked.has(row.id);
               return (
                 <li key={row.id}>
-                  <label className="flex cursor-pointer items-start gap-2 rounded px-2 py-1.5 hover:bg-muted">
+                  <label
+                    htmlFor={`teach-${row.id}`}
+                    className="flex cursor-pointer items-start gap-2 rounded px-2 py-1.5 hover:bg-muted"
+                  >
                     <Checkbox
+                      id={`teach-${row.id}`}
                       className="mt-0.5"
                       checked={checked}
                       disabled={!checked && picked.size >= MAX_PICK}
-                      onCheckedChange={(value) => toggle(row.id, value === true)}
+                      onCheckedChange={(value) =>
+                        toggle(row.id, value === true)
+                      }
                     />
                     <span className="min-w-0 text-sm">
                       <span className="block truncate font-medium">
