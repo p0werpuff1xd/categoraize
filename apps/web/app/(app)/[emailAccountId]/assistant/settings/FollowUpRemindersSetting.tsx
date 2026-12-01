@@ -3,13 +3,11 @@
 import type { I18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import Link from "next/link";
 import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { SettingCard } from "@/components/SettingCard";
 import { MutedText } from "@/components/Typography";
-import { prefixPath } from "@/utils/path";
 import {
   Dialog,
   DialogContent,
@@ -332,20 +330,6 @@ function FollowUpSettingsDialog({
           </Button>
         </div>
 
-        {showChannelsHint && (
-          <MutedText>
-            <Trans>
-              Want pings in your chat app?{" "}
-              <Link
-                href={prefixPath(emailAccountId, "/channels")}
-                className="text-foreground underline"
-              >
-                Configure on the Channels page
-              </Link>
-              .
-            </Trans>
-          </MutedText>
-        )}
       </form>
     </DialogContent>
   );

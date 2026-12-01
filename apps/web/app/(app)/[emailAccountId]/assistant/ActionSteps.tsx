@@ -56,7 +56,6 @@ import { BRAND_NAME } from "@/utils/branding";
 import { ActionAttachmentsField } from "@/app/(app)/[emailAccountId]/assistant/ActionAttachmentsField";
 import type { AttachmentSourceInput } from "@/utils/attachments/source-schema";
 import {
-  getConnectAppLabel,
   getMessagingProviderName,
 } from "@/utils/messaging/platforms";
 import { getConnectedRuleNotificationChannels } from "@/utils/messaging/routes";
@@ -707,7 +706,6 @@ function ActionCard({
     />
   ) : null;
 
-  const canConnectMessagingApp = availableMessagingProviders.length > 0;
 
   const deliveryField = isMessagingNotification ? (
     <MessagingChannelField
@@ -798,7 +796,6 @@ function ActionCard({
         delivery={draftReplyDelivery}
         selectedChannels={selectedMessagingChannels}
         connectedChannels={connectedMessagingChannels}
-        connectAppLabel={getConnectAppLabel(availableMessagingProviders, i18n)}
         errorMessage={deliveryErrorMessage}
         onChange={handleDraftReplyDeliveryChange}
       />
@@ -956,23 +953,6 @@ function ActionCard({
           </DialogHeader>
           <div className="space-y-4">
             {deliveryField}
-            {connectedMessagingChannels.length === 0 &&
-            canConnectMessagingApp ? (
-              <div className="rounded-md border bg-muted/40 p-3 space-y-3">
-                <MutedText>
-                  <Trans>
-                    Connect Slack, Telegram, or Teams to deliver outside email.
-                  </Trans>
-                </MutedText>
-                <div className="flex flex-wrap gap-2">
-                  <Button asChild size="sm" variant="outline">
-                    <Link href={prefixPath(emailAccountId, "/channels")}>
-                      {getConnectAppLabel(availableMessagingProviders, i18n)}
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            ) : null}
           </div>
         </DialogContent>
       </Dialog>
@@ -999,7 +979,6 @@ function DraftReplyReviewChannelsSection({
   delivery,
   selectedChannels,
   connectedChannels,
-  connectAppLabel,
   errorMessage,
   onChange,
 }: {
@@ -1007,7 +986,6 @@ function DraftReplyReviewChannelsSection({
   delivery: DraftReplyDelivery;
   selectedChannels: MessagingChannelOption[];
   connectedChannels: MessagingChannelOption[];
-  connectAppLabel: string;
   errorMessage?: string;
   onChange: (value: {
     includeEmail: boolean;
@@ -1020,7 +998,6 @@ function DraftReplyReviewChannelsSection({
     (channel) => channel.id,
   );
   const canToggleEmail = selectedMessagingChannelIds.length > 0;
-  const hasConnectedMessagingDestination = connectedChannels.length > 0;
 
   return (
     <div className="space-y-4">
@@ -1108,13 +1085,6 @@ function DraftReplyReviewChannelsSection({
         })}
       </div>
 
-      {!hasConnectedMessagingDestination ? (
-        <Button asChild size="sm" variant="outline" className="w-fit">
-          <Link href={prefixPath(emailAccountId, "/channels")}>
-            {connectAppLabel}
-          </Link>
-        </Button>
-      ) : null}
 
       {errorMessage ? <ErrorMessage message={errorMessage} /> : null}
     </div>

@@ -9,7 +9,6 @@ import { EmailAnalytics } from "@/app/(app)/[emailAccountId]/stats/EmailAnalytic
 import { StatsSummary } from "@/app/(app)/[emailAccountId]/stats/StatsSummary";
 import { StatsOnboarding } from "@/app/(app)/[emailAccountId]/stats/StatsOnboarding";
 import { useStatLoader } from "@/providers/StatLoaderProvider";
-import { EmailActionsAnalytics } from "@/app/(app)/[emailAccountId]/stats/EmailActionsAnalytics";
 import { RuleStatsChart } from "./RuleStatsChart";
 import { ResponseTimeAnalytics } from "./ResponseTimeAnalytics";
 import { PageHeading } from "@/components/Typography";
@@ -178,11 +177,6 @@ export function Stats() {
             title={t`Assistant processed emails`}
           />
         </ErrorBoundary>
-        {isAccountOwner && (
-          <ErrorBoundary fallback={<SectionError title={t`Email Actions`} />}>
-            <EmailActionsAnalytics />
-          </ErrorBoundary>
-        )}
       </div>
       <StatsOnboarding />
     </PageWrapper>

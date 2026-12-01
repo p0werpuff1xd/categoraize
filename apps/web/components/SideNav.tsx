@@ -132,12 +132,6 @@ export const useNavigation = () => {
         href: prefixPath(currentEmailAccountId, "/automation"),
         icon: SparklesIcon,
       },
-      {
-        name: "Channels",
-        label: msg`Channels`,
-        href: prefixPath(currentEmailAccountId, "/channels"),
-        icon: MessagesSquareIcon,
-      },
       ...(showMeetingRecorder
         ? [
             {

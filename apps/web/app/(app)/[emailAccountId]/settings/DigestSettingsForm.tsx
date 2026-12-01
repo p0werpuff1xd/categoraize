@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,7 +17,6 @@ import { LoadingContent } from "@/components/LoadingContent";
 import { useRules } from "@/hooks/useRules";
 import { useEmailAccountFull } from "@/hooks/useEmailAccountFull";
 import { MultiSelectFilter } from "@/components/MultiSelectFilter";
-import { prefixPath } from "@/utils/path";
 import { updateDigestEmailDeliveryAction } from "@/utils/actions/messaging-channels";
 import {
   updateDigestItemsAction,
@@ -489,20 +487,6 @@ function DigestDeliveryChannels({
         />
       </div>
       <DigestDeliveryActivity digestStatus={digestStatus} />
-      {showChannelsHint && (
-        <MutedText>
-          <Trans>
-            Chat delivery:{" "}
-            <Link
-              href={prefixPath(emailAccountId, "/channels")}
-              className="text-foreground underline"
-            >
-              Configure in Channels
-            </Link>
-            .
-          </Trans>
-        </MutedText>
-      )}
     </div>
   );
 }

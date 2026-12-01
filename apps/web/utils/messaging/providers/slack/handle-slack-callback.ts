@@ -177,14 +177,14 @@ export async function handleSlackCallback(
     }
 
     // Best-effort: try to extract emailAccountId from the state param for a
-    // proper account-scoped redirect. Fall back to prefix-less /channels which
-    // the (redirects) page will handle.
-    let errorPath = "/channels";
+    // proper account-scoped redirect. Fall back to the account settings page
+    // (the Channels page was removed).
+    let errorPath = "/settings";
     try {
       const state = request.nextUrl.searchParams.get("state");
       if (state) {
         const parsed = extractEmailAccountIdFromState(state);
-        if (parsed) errorPath = prefixPath(parsed, "/channels");
+        if (parsed) errorPath = prefixPath(parsed, "/settings");
       }
     } catch {
       // Ignore — use fallback path
@@ -215,7 +215,7 @@ function validateOAuthCallback(
   const oauthError = searchParams.get("error");
   const storedState = request.cookies.get(SLACK_STATE_COOKIE_NAME)?.value;
 
-  const redirectUrl = new URL("/channels", env.NEXT_PUBLIC_BASE_URL);
+  const redirectUrl = new URL("/settings", env.NEXT_PUBLIC_BASE_URL);
   const response = NextResponse.redirect(redirectUrl);
 
   response.cookies.delete(SLACK_STATE_COOKIE_NAME);
@@ -305,7 +305,7 @@ function getOAuthStateFingerprint(state: string) {
 
 function buildChannelsRedirectUrl(emailAccountId: string): URL {
   const url = new URL(
-    prefixPath(emailAccountId, "/channels"),
+    prefixPath(emailAccountId, "/settings"),
     env.NEXT_PUBLIC_BASE_URL,
   );
   return url;

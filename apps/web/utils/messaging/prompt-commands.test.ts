@@ -65,7 +65,7 @@ describe("getHelpText", () => {
     expect(helpText).toContain("Commands:");
     expect(helpText).toContain("Microsoft Teams");
     expect(helpText).toContain("An active Categoraize account is required.");
-    expect(helpText).toContain("https://example.com/channels");
+    expect(helpText).toContain("https://example.com/settings");
     expect(helpText).toContain("support@example.com");
 
     for (const key of Object.keys(PROMPT_COMMANDS)) {

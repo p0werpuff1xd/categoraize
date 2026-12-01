@@ -74,7 +74,7 @@ export function getHelpText(
   return [
     PLATFORM_INTRO[platform],
     "An active Categoraize account is required.",
-    `Get started: ${normalizedBaseUrl}/channels`,
+    `Get started: ${normalizedBaseUrl}/settings`,
     `Help: ${normalizedBaseUrl}/docs/essentials/channels`,
     `Contact support: ${supportEmail}`,
     "",

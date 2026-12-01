@@ -54,14 +54,12 @@ import {
   ActionSteps,
   formatMessagingDestinationLabel,
 } from "@/app/(app)/[emailAccountId]/assistant/ActionSteps";
-import Link from "next/link";
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
   SelectLabel,
-  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -688,7 +686,6 @@ export function RuleForm({
   );
 }
 
-const CONNECT_SENTINEL = "__connect__";
 
 function NotifyChannelRow({
   channels,
@@ -706,36 +703,19 @@ function NotifyChannelRow({
   hasDraftToChat?: boolean;
 }) {
   const { t, i18n } = useLingui();
-  const router = useRouter();
   const connectedChannels = getConnectedRuleNotificationChannels(channels);
   const hasChannels = connectedChannels.length > 0;
-  const canConnect = availableProviders.length > 0;
-
-  if (!hasChannels && !canConnect) return null;
   const selectedChannelIsConnected =
     !value || connectedChannels.some((channel) => channel.id === value);
   const selectValue = selectedChannelIsConnected ? (value ?? "off") : "off";
 
-  const channelsPath = prefixPath(emailAccountId, "/channels");
   const draftsNote = hasDraftToChat
     ? t`Drafts also go to chat — configured in actions above.`
     : undefined;
 
-  if (!hasChannels) {
-    return (
-      <AdvancedRow
-        title={t`Notify in chat`}
-        description={t`Send a message when this rule matches.`}
-        note={draftsNote}
-      >
-        <Button asChild variant="outline" size="sm">
-          <Link href={channelsPath}>
-            <Trans>Connect</Trans>
-          </Link>
-        </Button>
-      </AdvancedRow>
-    );
-  }
+  // Chat apps are connected outside this app now (the Channels page was
+  // removed): without a connected channel there is nothing to choose.
+  if (!hasChannels) return null;
 
   const channelsByProvider = new Map<
     GetMessagingChannelsResponse["channels"][number]["provider"],
@@ -756,13 +736,7 @@ function NotifyChannelRow({
     >
       <Select
         value={selectValue}
-        onValueChange={(next) => {
-          if (next === CONNECT_SENTINEL) {
-            router.push(channelsPath);
-            return;
-          }
-          onChange(next === "off" ? null : next);
-        }}
+        onValueChange={(next) => onChange(next === "off" ? null : next)}
       >
         <SelectTrigger className="w-[220px]">
           <SelectValue />
@@ -791,14 +765,6 @@ function NotifyChannelRow({
                   {formatMessagingDestinationLabel(channel, i18n)}
                 </SelectItem>
               ))}
-          {canConnect ? (
-            <>
-              <SelectSeparator />
-              <SelectItem value={CONNECT_SENTINEL}>
-                <Trans>+ Connect new channel</Trans>
-              </SelectItem>
-            </>
-          ) : null}
         </SelectContent>
       </Select>
     </AdvancedRow>

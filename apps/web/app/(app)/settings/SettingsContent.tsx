@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { MouseEvent } from "react";
 import { useCallback, useMemo, useState } from "react";
 import {
   ChevronRightIcon,
@@ -242,9 +241,6 @@ function EmailAccountSettingsCard({
         .map((ch) => ch.provider) ?? [],
     ),
   );
-  const hasUnconnectedProvider = channelsData?.availableProviders?.some(
-    (p) => !connectedProviders.includes(p),
-  );
 
   return (
     <ItemCard>
@@ -280,20 +276,6 @@ function EmailAccountSettingsCard({
             {PROVIDER_LABELS[provider] ?? provider}
           </Badge>
         ))}
-        {hasUnconnectedProvider && (
-          <Link
-            href={`/${emailAccount.id}/channels`}
-            onClick={(e: MouseEvent<HTMLAnchorElement>) => e.stopPropagation()}
-          >
-            <Badge
-              variant="outline"
-              className="gap-1 text-xs font-normal cursor-pointer hover:bg-muted"
-            >
-              <PlugIcon className="size-3" />
-              <Trans>Connect Apps</Trans>
-            </Badge>
-          </Link>
-        )}
         <ChevronRightIcon
           className={cn(
             "size-4 text-muted-foreground transition-transform",

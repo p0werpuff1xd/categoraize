@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import Link from "next/link";
 import { parseAsBoolean, useQueryState } from "nuqs";
 import { useAction } from "next-safe-action/hooks";
 import { HashIcon, MailIcon } from "lucide-react";
@@ -39,7 +38,6 @@ import {
   getMessagingFeatureRouteSummary,
   type MessagingChannelDestinations,
 } from "@/utils/messaging/routes";
-import { prefixPath } from "@/utils/path";
 import { toastError, toastSuccess } from "@/components/Toast";
 import { cn } from "@/utils";
 import { Badge } from "@/components/ui/badge";
@@ -258,20 +256,7 @@ function DeliveryPopover({
                       />
                     ))}
                   </div>
-                ) : (
-                  <MutedText className="text-xs">
-                    <Trans>
-                      Select a destination in{" "}
-                      <Link
-                        href={prefixPath(emailAccountId, "/channels")}
-                        className="underline text-foreground"
-                      >
-                        Channels
-                      </Link>{" "}
-                      to enable app notifications.
-                    </Trans>
-                  </MutedText>
-                )}
+                ) : null}
               </div>
             )}
 

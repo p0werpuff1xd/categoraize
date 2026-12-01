@@ -135,7 +135,7 @@ describe("slack callback route", () => {
 
     const location = new URL(response.headers.get("location")!);
 
-    expect(location.pathname).toBe("/account-123/channels");
+    expect(location.pathname).toBe("/account-123/settings");
     expect(location.searchParams.get("message")).toBe("slack_connected");
     expect(location.searchParams.get("slack_email_account_id")).toBe(
       "account-123",
@@ -180,7 +180,7 @@ describe("slack callback route", () => {
 
     const location = new URL(response.headers.get("location")!);
 
-    expect(location.pathname).toBe("/account-456/channels");
+    expect(location.pathname).toBe("/account-456/settings");
     expect(location.searchParams.get("message")).toBe("processing");
     expect(location.searchParams.get("slack_email_account_id")).toBe(
       "account-456",
@@ -206,7 +206,7 @@ describe("slack callback route", () => {
 
       const location = new URL(response.headers.get("location")!);
 
-      expect(location.pathname).toBe("/channels");
+      expect(location.pathname).toBe("/settings");
       expect(location.searchParams.get("error")).toBe("connection_failed");
       expect(location.searchParams.get("error_reason")).toBe("invalid_state");
       expect(mockGetOAuthCodeResult).not.toHaveBeenCalled();
@@ -246,7 +246,7 @@ describe("slack callback route", () => {
 
     const location = new URL(response.headers.get("location")!);
 
-    expect(location.pathname).toBe("/account-789/channels");
+    expect(location.pathname).toBe("/account-789/settings");
     expect(location.searchParams.get("error")).toBe("connection_failed");
     expect(location.searchParams.get("error_reason")).toBe(
       "oauth_invalid_auth",

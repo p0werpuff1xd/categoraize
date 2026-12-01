@@ -4,15 +4,12 @@ import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import Link from "next/link";
 import {
-  CircleHelpIcon,
   ChevronsUpDownIcon,
-  LightbulbIcon,
   ShieldCheckIcon,
   LogOutIcon,
   Building2Icon,
   CrownIcon,
   GiftIcon,
-  GlobeIcon,
   SettingsIcon,
 } from "lucide-react";
 import {
@@ -30,7 +27,6 @@ import { logOut } from "@/utils/user";
 import { isGoogleProvider } from "@/utils/email/provider-types";
 import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { EXTENSION_URL } from "@/utils/config";
 import { useCurrentOrganization } from "@/hooks/useCurrentOrganization";
 import { env } from "@/env";
 import { Referrals } from "@/components/ReferralDialog";
@@ -98,20 +94,6 @@ export function NavUser() {
               <SettingsIcon className="mr-2 size-4" />
               <Trans>Settings</Trans>
             </DropdownMenuItem>
-            {!hasOrganization && (
-              <DropdownMenuItem asChild>
-                <Link
-                  href={prefixPath(
-                    currentEmailAccountId,
-                    "/organization/create",
-                  )}
-                  onClick={() => closeMobileSidebar("left-sidebar")}
-                >
-                  <Building2Icon className="mr-2 size-4" />
-                  <Trans>Create organization</Trans>
-                </Link>
-              </DropdownMenuItem>
-            )}
             {hasOrganization && (
               <DropdownMenuItem asChild>
                 <Link
@@ -120,19 +102,6 @@ export function NavUser() {
                 >
                   <Building2Icon className="mr-2 size-4" />
                   <Trans>My Organization</Trans>
-                </Link>
-              </DropdownMenuItem>
-            )}
-            {isGoogleProvider(provider) && (
-              <DropdownMenuItem asChild>
-                <Link
-                  href={EXTENSION_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => closeMobileSidebar("left-sidebar")}
-                >
-                  <GlobeIcon className="mr-2 size-4" />
-                  <Trans>Install extension</Trans>
                 </Link>
               </DropdownMenuItem>
             )}
@@ -171,28 +140,6 @@ export function NavUser() {
                 </Link>
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem asChild>
-              <Link
-                href="https://docs.getinboxzero.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => closeMobileSidebar("left-sidebar")}
-              >
-                <CircleHelpIcon className="mr-2 size-4" />
-                <Trans>Help Center</Trans>
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link
-                href="/feature-requests"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => closeMobileSidebar("left-sidebar")}
-              >
-                <LightbulbIcon className="mr-2 size-4" />
-                <Trans>Feature Requests</Trans>
-              </Link>
-            </DropdownMenuItem>
             {!env.NEXT_PUBLIC_BYPASS_PREMIUM_CHECKS && (
               <DropdownMenuItem
                 onSelect={() => {
