@@ -226,7 +226,7 @@ export function getAddAccountBillingText(
       }
     | null
     | undefined,
-): string {
+): string | null {
   const seatModel = getStripeSeatModel(premium?.stripePriceId);
 
   if (seatModel === "per_person" && premium?.tier) {
@@ -241,7 +241,7 @@ export function getAddAccountBillingText(
   if (seatModel === "legacy_included") {
     return "Your plan includes 2 email accounts. Each extra account is billed at your plan's per-account price.";
   }
-  return "You will be billed for each account.";
+  return null;
 }
 
 export function formatPrice(amount: number): string {

@@ -225,7 +225,7 @@ describe("getAddAccountBillingText", () => {
         tier: "STARTER_MONTHLY",
         stripePriceId: "price_1S5u73KGf8mwZWHn8VYFdALA",
       }),
-    ).toBe("You will be billed for each account.");
+    ).toBeNull();
   });
 
   it("explains included accounts on grandfathered included-account plans", () => {
