@@ -26,7 +26,6 @@ import {
   formatDeadline,
 } from "@/components/CategoraizeSpans";
 import { toastError, toastSuccess } from "@/components/Toast";
-import { useAccount } from "@/providers/EmailAccountProvider";
 import {
   acceptCategoraizeCategoryAction,
   correctCategoraizeCategoryAction,
@@ -45,10 +44,7 @@ import {
   type RatingState,
   ratingReducer,
 } from "@/utils/categoraize/rating-state";
-import type { CategoraizeCategoriesResponse } from "@/app/api/categorai/categories/route";
 import type { TriageEmail } from "./PriorityInbox";
-
-type Category = CategoraizeCategoriesResponse["categories"][number];
 
 /** Matches between the 0.35 threshold and this get a "Review" cue. */
 export const LOW_CONFIDENCE_SIMILARITY = 0.45;
@@ -63,14 +59,16 @@ export function TriageDetail({
   onRecalculating,
 }: {
   email: TriageEmail;
-  categories: Category[];
+  /** The row's own account's labels: a correction never crosses accounts. */
+  categories: Array<{ id: string; name: string }>;
   calendarConnected: boolean;
   serviceBlockedReason: string | null;
   onChange: () => void;
   onOptimistic: (patch: Partial<TriageEmail>) => void;
   onRecalculating: (busy: boolean) => void;
 }) {
-  const { emailAccountId } = useAccount();
+  // The merged list mixes accounts: every action acts on the row's own one.
+  const { emailAccountId } = email;
   const [targetCategoryId, setTargetCategoryId] = useState<string>("");
   const [overrideOpen, setOverrideOpen] = useState(false);
   const [rating, setRating] = useState<RatingState>(initialRating);

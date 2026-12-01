@@ -21,6 +21,8 @@ export async function loadTriageRows({
     take,
     select: {
       id: true,
+      emailAccountId: true,
+      emailAccount: { select: { email: true } },
       threadId: true,
       messageId: true,
       subject: true,
@@ -87,8 +89,9 @@ export async function loadTriageRows({
     contacts.map((contact) => [contact.email, contact]),
   );
 
-  return rows.map(({ _count, ...row }) => ({
+  return rows.map(({ _count, emailAccount, ...row }) => ({
     ...row,
+    accountEmail: emailAccount.email,
     corrected: _count.feedbackEvents > 0,
     priority: row.manualPriority ?? row.computedPriority,
     // Seeded demo mail has no Gmail message, so it counts as unread.

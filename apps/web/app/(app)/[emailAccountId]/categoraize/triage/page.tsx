@@ -15,7 +15,7 @@ export default async function CategoraizeTriagePage({
     <PageWrapper>
       <PageHeader
         title="Priority Inbox"
-        description="Emails ranked P5 to P1 by label, deadline, sender role and VIP status. Open an email to see why, correct its label, or override its priority."
+        description="Emails from all your connected accounts, ranked P5 to P1 by label, deadline, sender role and VIP status. Open an email to see why, correct its label, or override its priority."
       />
       <PriorityInbox />
     </PageWrapper>

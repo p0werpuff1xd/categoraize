@@ -16,6 +16,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PriorityBadge } from "@/components/CategoraizePriority";
 import { Badge } from "@/components/Badge";
 import { formatDeadline } from "@/components/CategoraizeSpans";
@@ -59,10 +66,23 @@ const PAGE_SIZE = 25;
 
 type Filter = PriorityFilter;
 
+// Select sentinels; label names are user text, so these cannot be one.
+const ALL = "__all__";
+const UNCATEGORIZED = "__uncategorized__";
+
 export function PriorityInbox() {
   const { emailAccountId } = useAccount();
-  const { data, isLoading, error, mutate } = useCategoraizeClassifications();
-  const latest = useCategoraizeLatest();
+  // Null: every linked account, merged into one ranked list.
+  const [accountFilter, setAccountFilter] = useState<string | null>(null);
+  // ALL, UNCATEGORIZED, or a label name matched in every account.
+  const [labelFilter, setLabelFilter] = useState(ALL);
+  const { data, isLoading, error, mutate } = useCategoraizeClassifications({
+    accountId: accountFilter,
+    categoryId: labelFilter === UNCATEGORIZED ? "uncategorized" : null,
+    categoryName:
+      labelFilter === ALL || labelFilter === UNCATEGORIZED ? null : labelFilter,
+  });
+  const latest = useCategoraizeLatest(accountFilter);
   const categories = useCategoraizeCategories();
   const service = useCategoraizeServiceStatus();
   const [filter, setFilter] = useState<Filter>("all");
@@ -145,10 +165,39 @@ export function PriorityInbox() {
   );
   const newCount = Math.max(0, (latest.data?.total ?? 0) - (data?.total ?? 0));
   const allEmails = data?.classifications ?? [];
+  const accounts = data?.accounts ?? [];
+  const multipleAccounts = accounts.length > 1;
+  const accountById = new Map(accounts.map((account) => [account.id, account]));
+  const labelNames = [
+    ...new Set(
+      accounts.flatMap((account) =>
+        account.categories.map((category) => category.name),
+      ),
+    ),
+  ].sort((a, b) => a.localeCompare(b));
 
   const selectFilter = (value: Filter) => {
     setFilter(value);
     setVisible(PAGE_SIZE);
+  };
+
+  const clearFilters = () => {
+    selectFilter("all");
+    setLabelFilter(ALL);
+  };
+
+  // Labels and calendars are per account; search results come from the open
+  // account, which the categories hook already covers.
+  const accountContext = (accountId: string) => {
+    const account = accountById.get(accountId);
+    if (account) return account;
+    if (accountId !== emailAccountId) {
+      return { categories: [], calendarConnected: false };
+    }
+    return {
+      categories: categories.data?.categories ?? [],
+      calendarConnected: categories.data?.calendarConnected ?? false,
+    };
   };
 
   const refreshAll = () => {
@@ -166,6 +215,7 @@ export function PriorityInbox() {
         email={email}
         open={openId === email.id}
         similarity={similarity}
+        showAccount={multipleAccounts}
         recalculating={rescore.isExecuting || recalculatingId === email.id}
         onToggle={() =>
           setOpenId((current) => (current === email.id ? null : email.id))
@@ -174,8 +224,10 @@ export function PriorityInbox() {
       {openId === email.id && (
         <TriageDetail
           email={email}
-          categories={categories.data?.categories ?? []}
-          calendarConnected={categories.data?.calendarConnected ?? false}
+          categories={accountContext(email.emailAccountId).categories}
+          calendarConnected={
+            accountContext(email.emailAccountId).calendarConnected
+          }
           serviceBlockedReason={blockedReason}
           onRecalculating={(busy) => setRecalculatingId(busy ? email.id : null)}
           onOptimistic={(patch) =>
@@ -223,6 +275,55 @@ export function PriorityInbox() {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          {multipleAccounts && (
+            <Select
+              value={accountFilter ?? ALL}
+              onValueChange={(value) => {
+                setAccountFilter(value === ALL ? null : value);
+                setOpenId(null);
+                setVisible(PAGE_SIZE);
+              }}
+            >
+              <SelectTrigger
+                className="h-9 w-[200px]"
+                aria-label="Filter by account"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>All accounts</SelectItem>
+                {accounts.map((account) => (
+                  <SelectItem key={account.id} value={account.id}>
+                    {account.email}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          <Select
+            value={labelFilter}
+            onValueChange={(value) => {
+              setLabelFilter(value);
+              setOpenId(null);
+              setVisible(PAGE_SIZE);
+            }}
+          >
+            <SelectTrigger
+              className="h-9 w-[160px]"
+              aria-label="Filter list by label"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All labels</SelectItem>
+              <SelectItem value={UNCATEGORIZED}>Uncategorized</SelectItem>
+              {labelNames.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <div className="flex items-center gap-2">
             <Switch
               id="triage-chronological"
@@ -263,6 +364,16 @@ export function PriorityInbox() {
           />
         </div>
       </div>
+      {multipleAccounts && accountFilter === null && data && (
+        <p className="text-xs text-muted-foreground">
+          {data.accountCounts
+            .map(
+              (account) =>
+                `${account.email}: ${account.unread} unread / ${account.total}`,
+            )
+            .join(" · ")}
+        </p>
+      )}
       {blockedReason && (
         <p className="text-xs text-muted-foreground">
           Classify and Re-score are unavailable. {blockedReason}.
@@ -328,7 +439,7 @@ export function PriorityInbox() {
               error={error}
               onRetry={() => mutate()}
             />
-          ) : allEmails.length === 0 ? (
+          ) : allEmails.length === 0 && labelFilter === ALL ? (
             <StateEmpty
               title="No analyzed emails yet"
               description={
@@ -340,14 +451,10 @@ export function PriorityInbox() {
           ) : emails.length === 0 ? (
             <StateEmpty
               title="No emails match this filter"
-              description="Nothing is at this priority right now."
+              description="Nothing matches this priority or label right now."
               icon={<FilterXIcon />}
               action={
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => selectFilter("all")}
-                >
+                <Button size="sm" variant="outline" onClick={clearFilters}>
                   Clear filters
                 </Button>
               }
@@ -374,8 +481,8 @@ export function PriorityInbox() {
       )}
       {!searchParams && data?.truncated && (
         <p className="text-center text-xs text-muted-foreground">
-          Only the 500 most recent analyzed emails are ranked here; the top 200
-          are listed.
+          Only the 500 most recent analyzed emails of each account are ranked
+          here; the top 200 are listed.
         </p>
       )}
     </div>
@@ -386,12 +493,14 @@ function TriageRow({
   email,
   open,
   similarity,
+  showAccount,
   recalculating,
   onToggle,
 }: {
   email: TriageEmail;
   open: boolean;
   similarity?: number;
+  showAccount: boolean;
   recalculating: boolean;
   onToggle: () => void;
 }) {
@@ -459,6 +568,12 @@ function TriageRow({
           {email.snippet}
         </div>
         <div className="mt-1 flex flex-wrap gap-1.5">
+          {showAccount && (
+            <Badge color="gray">
+              <span className="sr-only">Account: </span>
+              {email.accountEmail}
+            </Badge>
+          )}
           {similarity !== undefined && (
             <Badge color="gray">Match {similarity.toFixed(2)}</Badge>
           )}

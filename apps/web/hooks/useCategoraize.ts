@@ -51,9 +51,24 @@ export function useCategoraizeCategories() {
  * The triage list only refreshes when asked (new-mail pill, mutations), so
  * rows never reorder under the reader.
  */
-export function useCategoraizeClassifications() {
+export function useCategoraizeClassifications({
+  accountId,
+  categoryId = null,
+  categoryName = null,
+}: {
+  /** Null: every account the user owns. */
+  accountId: string | null;
+  /** A label id, or "uncategorized". */
+  categoryId?: string | null;
+  /** Matches each account's own label with this name. */
+  categoryName?: string | null;
+}) {
+  const query = new URLSearchParams({ limit: "200" });
+  if (accountId) query.set("accountId", accountId);
+  if (categoryId) query.set("categoryId", categoryId);
+  if (categoryName) query.set("categoryName", categoryName);
   return useSWR<CategoraizeClassificationsResponse>(
-    "/api/categorai/classifications?limit=200",
+    `/api/categorai/classifications?${query}`,
     { revalidateOnFocus: false, revalidateOnReconnect: false },
   );
 }
@@ -77,9 +92,12 @@ export function useCategoraizeSearch(params: CategoraizeSearchBody | null) {
   );
 }
 
-export function useCategoraizeLatest() {
+/** Same account scope as useCategoraizeClassifications. */
+export function useCategoraizeLatest(accountId: string | null) {
   return useSWR<CategoraizeLatestResponse>(
-    "/api/categorai/classifications/latest",
+    accountId
+      ? `/api/categorai/classifications/latest?${new URLSearchParams({ accountId })}`
+      : "/api/categorai/classifications/latest",
     { refreshInterval: 30_000 },
   );
 }
