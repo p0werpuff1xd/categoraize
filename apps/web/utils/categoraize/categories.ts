@@ -49,3 +49,11 @@ export function categoryEmbeddingText(category: {
     ? `${category.name}: ${category.description}`
     : category.name;
 }
+
+/** Labels whose emails' tasks and dates start hidden from the Task Sheet. */
+const HIDDEN_FROM_TASK_SHEET = new Set(["promotions", "newsletters"]);
+
+/** Default for a new label's "Show in Task Sheet" switch. */
+export function defaultShowInTaskSheet(name: string) {
+  return !HIDDEN_FROM_TASK_SHEET.has(name.trim().toLowerCase());
+}

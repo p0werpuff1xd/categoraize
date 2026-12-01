@@ -26,13 +26,23 @@ const emailSelect = {
 /**
  * Smart Task Sheet: requests found in email (TASK spans not marked done) and
  * deadlines (validated or confirmed DATE spans) from two weeks overdue onward.
- * "Done" dismisses the span; the email itself is untouched.
+ * "Done" dismisses the span; the email itself is untouched. Emails in a
+ * label switched out of the Task Sheet (Label Studio) are left out;
+ * Uncategorized emails are always included.
  */
 async function getData(emailAccountId: string) {
+  const shownEmail = {
+    OR: [{ categoryId: null }, { category: { showInTaskSheet: true } }],
+  };
   const overdueFrom = new Date(Date.now() - OVERDUE_DAYS_SHOWN * 86_400_000);
   const [tasks, deadlines] = await Promise.all([
     prisma.categorizeExtractedSpan.findMany({
-      where: { emailAccountId, dismissedAt: null, label: "TASK" },
+      where: {
+        emailAccountId,
+        dismissedAt: null,
+        label: "TASK",
+        classification: shownEmail,
+      },
       orderBy: [{ classification: { receivedAt: "desc" } }, { start: "asc" }],
       take: 200,
       select: {
@@ -48,6 +58,7 @@ async function getData(emailAccountId: string) {
         label: "DATE",
         resolvedAt: { gte: overdueFrom },
         OR: [{ isDeadline: true }, { confirmed: true }],
+        classification: shownEmail,
       },
       orderBy: [{ resolvedAt: "asc" }],
       take: 100,

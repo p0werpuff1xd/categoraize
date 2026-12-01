@@ -3020,6 +3020,9 @@ model CategorizeCategory {
   classificationThreshold Float                       @default(0.35)
   centroidVersion         Int                         @default(0)
   isActive                Boolean                     @default(true)
+  /// Tasks and deadlines from this label's emails appear in the Task Sheet.
+  /// Off by default for Promotions and Newsletters.
+  showInTaskSheet         Boolean                     @default(true)
 
   classifications CategorizeClassification[]
   priorityLogs    CategorizePriorityOverrideLog[]

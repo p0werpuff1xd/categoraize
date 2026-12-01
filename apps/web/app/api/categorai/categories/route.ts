@@ -34,6 +34,7 @@ async function getData({
       classificationThreshold: true,
       isActive: true,
       centroidVersion: true,
+      showInTaskSheet: true,
       _count: { select: { classifications: true } },
     },
   });

@@ -17,6 +17,7 @@ export const updateCategoraizeCategory = z.object({
   basePriority: basePriority.optional(),
   classificationThreshold: z.number().min(0).max(1).optional(),
   isActive: z.boolean().optional(),
+  showInTaskSheet: z.boolean().optional(),
 });
 
 export const deleteCategoraizeCategory = z.object({

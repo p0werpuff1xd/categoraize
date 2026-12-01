@@ -8,7 +8,10 @@ import { actionClient } from "@/utils/actions/safe-action";
 import { isDuplicateError } from "@/utils/prisma-helpers";
 import { SafeError } from "@/utils/error";
 import { prefixPath } from "@/utils/path";
-import { embedCategoryDescription } from "@/utils/categoraize/categories";
+import {
+  defaultShowInTaskSheet,
+  embedCategoryDescription,
+} from "@/utils/categoraize/categories";
 import { reclassifyStoredEmail } from "@/utils/categoraize/process-email";
 import {
   clusterCentroid,
@@ -186,7 +189,13 @@ async function createCategory({
 }) {
   try {
     return await prisma.categorizeCategory.create({
-      data: { emailAccountId, name, description, basePriority },
+      data: {
+        emailAccountId,
+        name,
+        description,
+        basePriority,
+        showInTaskSheet: defaultShowInTaskSheet(name),
+      },
       select: { id: true, name: true, description: true },
     });
   } catch (error) {
