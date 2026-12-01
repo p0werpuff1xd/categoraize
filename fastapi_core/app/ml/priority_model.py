@@ -24,6 +24,10 @@ DEADLINE_HORIZON_HOURS = 168.0
 VIP_FLOOR = 4
 PROMOTION_CAP = 2
 PROMOTION_SLUG = "promotions"
+NEWSLETTER_SLUG = "newsletters"
+# Bulk-mail templates: dates in their copy are never deadlines and the level is
+# capped at PROMOTION_CAP.
+BULK_SLUGS = frozenset({PROMOTION_SLUG, NEWSLETTER_SLUG})
 _FACTOR_LABELS = {
     "content": "email content (embedding)",
     "role": "sender role",

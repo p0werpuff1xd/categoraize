@@ -6,23 +6,29 @@
  */
 
 /** Canonical key sent to the scoring service for the promotions template. */
-export const PROMOTION_SLUG = "promotions";
+const PROMOTION_SLUG = "promotions";
 
-/** Highest priority a promotions category may take. Matches PROMOTION_CAP in the service. */
+/**
+ * Bulk-mail templates the scoring service caps and whose dates are never
+ * deadlines. Matches BULK_SLUGS in the service.
+ */
+const BULK_SLUGS = new Set([PROMOTION_SLUG, "newsletters"]);
+
+/** Highest priority a promotions or newsletters category may take. Matches PROMOTION_CAP in the service. */
 export const PROMOTION_MAX_BASE_PRIORITY = 2;
 
 /**
  * Canonical slug for a category name, or null for user-named categories.
- * The scoring service applies promotions rules only when the slug is present.
+ * The scoring service applies the bulk-mail rules only when the slug is present.
  */
 export function categorySlugFor(name: string): string | null {
-  return name.trim().toLowerCase() === PROMOTION_SLUG ? PROMOTION_SLUG : null;
+  const key = name.trim().toLowerCase();
+  return BULK_SLUGS.has(key) ? key : null;
 }
 
 /** Base-priority choices a category may use, highest first. */
 export function allowedBasePriorities(name: string): number[] {
-  const max =
-    categorySlugFor(name) === PROMOTION_SLUG ? PROMOTION_MAX_BASE_PRIORITY : 5;
+  const max = categorySlugFor(name) ? PROMOTION_MAX_BASE_PRIORITY : 5;
   return [5, 4, 3, 2, 1].filter((level) => level <= max);
 }
 

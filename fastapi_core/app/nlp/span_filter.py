@@ -23,7 +23,10 @@ Dates before the email was received are dropped where they are resolved
 
 import re
 from collections.abc import Sequence
+from datetime import date
 from typing import Protocol, TypeVar
+
+from .regex_tagger import has_deadline_marker_before
 
 MAX_PLAIN_TASKS = 5
 
@@ -124,3 +127,55 @@ def filter_spans(spans: Sequence[S], *, promotional: bool, automated: bool = Fal
     if automated or len(tasks) > MAX_PLAIN_TASKS:
         kept = [span for span in kept if span.label != "TASK" or has_request_cue(span.text)]
     return kept
+
+
+# A written calendar date ("December 1", "Dec 1, 2026", "12/01/2026"), as
+# opposed to a relative one ("today", "tonight") that names the day on purpose.
+_WRITTEN_DATE = re.compile(
+    r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|enero|pebrero|marso|abril|mayo|hunyo|hulyo"
+    r"|agosto|setyembre|oktubre|nobyembre|disyembre)[a-z]*\.?\s+\d{1,2}\b"
+    r"|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b"
+    r"|\b\d{1,4}[/-]\d{1,2}[/-]\d{1,4}\b",
+    re.IGNORECASE,
+)
+
+
+def is_sent_dateline(
+    phrase: str,
+    *,
+    resolved_day: date,
+    has_time: bool,
+    received_day: date,
+    text: str,
+    start: int,
+) -> bool:
+    """A written date on the day the email arrived, with no "by"/"due" before it.
+
+    That is the email's own date (a newsletter's issue date, a report's
+    "as of" line), not a deadline. Timed values near receipt are handled by
+    the receipt-timestamp rule instead.
+    """
+    return (
+        not has_time
+        and resolved_day == received_day
+        and bool(_WRITTEN_DATE.search(phrase))
+        and not has_deadline_marker_before(text, start)
+    )
+
+
+# Sentence ends: terminal punctuation followed by space, or a line break.
+_SENTENCE_END = re.compile(r"[.!?](?=\s)|\n")
+
+
+def date_in_request_sentence(text: str, date_start: int, task_starts: Sequence[int]) -> bool:
+    """Whether a request (TASK span) starts in the same sentence as the date.
+
+    "Send me the slides today" ties the date to the request; "We shipped it
+    today! Let me know what you think" does not, so that "today" is only a date.
+    """
+    start = 0
+    for match in _SENTENCE_END.finditer(text, 0, date_start):
+        start = match.end()
+    end_match = _SENTENCE_END.search(text, date_start)
+    end = end_match.start() if end_match else len(text)
+    return any(start <= task_start < end for task_start in task_starts)

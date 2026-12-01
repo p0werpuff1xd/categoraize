@@ -23,10 +23,17 @@ from .algorithms.label_library import LABEL_TEMPLATES
 from .algorithms.rule_matcher import RuleInput, choose_rule, load_rule_params, params_dict, prototype_language
 from .algorithms.thread_status import ThreadMessage, asks_question, determine_status
 from .ml import priority_model
-from .ml.priority_model import PROMOTION_SLUG
+from .ml.priority_model import BULK_SLUGS, PROMOTION_SLUG
 from .ml.priority_rules import compute_category_priority, compute_priority
 from .nlp.bulk_mail import AUTOMATED_CAP, detect_bulk, is_urgent_notice
-from .nlp.span_filter import MAX_PLAIN_TASKS, filter_spans, has_request_cue, is_statement
+from .nlp.span_filter import (
+    MAX_PLAIN_TASKS,
+    date_in_request_sentence,
+    filter_spans,
+    has_request_cue,
+    is_sent_dateline,
+    is_statement,
+)
 from .nlp.date_codes import has_conflict, resolve_phrase, resolved_datetime
 from .nlp.extractor import resolve_date
 from .nlp.register import detect_register
@@ -214,7 +221,8 @@ def classify(request: ClassifyRequest) -> ClassifyResponse:
             # match the wrong way; the bulk signal is more reliable.
             suggestion = _template_suggestion("newsletters" if bulk.newsletter else "promotions", request) or suggestion
         ignore_extracted_deadlines = bulk.automated
-    spans = filter_spans(spans, promotional=category_slug == PROMOTION_SLUG, automated=ignore_extracted_deadlines)
+    is_bulk = category_slug in BULK_SLUGS
+    spans = filter_spans(spans, promotional=is_bulk, automated=ignore_extracted_deadlines)
     automated_notice = ignore_extracted_deadlines and not is_urgent_notice(request.subject)
     if ignore_extracted_deadlines:
         for span in spans:
@@ -237,8 +245,8 @@ def classify(request: ClassifyRequest) -> ClassifyResponse:
     register = detect_register(request.subject, request.body, embedding=email_vector,
                                model=learned_models.get("register"))
     learned = _learned_priority(request, email_vector, spans, base_priority, register.register,
-                                is_promotion=category_slug == PROMOTION_SLUG,
-                                ignore_dates=ignore_extracted_deadlines or category_slug == PROMOTION_SLUG)
+                                is_promotion=is_bulk,
+                                ignore_dates=ignore_extracted_deadlines or is_bulk)
     if automated_notice:
         # Receipts, export notices and account notices: informational, at most
         # Normal. Security alerts and verification codes keep their level.
@@ -284,9 +292,11 @@ def _learned_priority(request: ClassifyRequest, email_vector: list[float], spans
         return None
     received = request.received_at.astimezone(ZoneInfo(request.timezone))
     has_task = any(span.label == "TASK" for span in spans)
+    # Only due dates: a date that is not tied to a request ("we shipped it
+    # today") must not raise the level.
     dates = [] if ignore_dates else [
         span.resolved.isoformat() for span in spans
-        if span.label == "DATE" and span.resolved is not None and not span.ambiguous
+        if span.label == "DATE" and span.is_deadline and span.resolved is not None and not span.ambiguous
     ]
     promo_vector = model.meta.get("promo_vector") or [0.0] * len(email_vector)
     result = priority_model.predict(
@@ -706,12 +716,10 @@ def _extract_spans(request: ClassifyRequest) -> list[Span]:
         raw_spans = tag(text)
         # Same rule as filter_spans: statements are not tasks, and an essay
         # full of tagged sentences counts only its explicit requests.
-        task_texts = [span.text for span in raw_spans if span.label == "TASK" and not is_statement(span.text)]
-        has_task = (
-            any(has_request_cue(task) for task in task_texts)
-            if len(task_texts) > MAX_PLAIN_TASKS
-            else bool(task_texts)
-        )
+        tasks = [span for span in raw_spans if span.label == "TASK" and not is_statement(span.text)]
+        if len(tasks) > MAX_PLAIN_TASKS:
+            tasks = [span for span in tasks if has_request_cue(span.text)]
+        request_starts = [span.start for span in tasks]
         for raw in raw_spans:
             span_text, span_start = raw.text, raw.start
             if raw.label == "DATE":
@@ -734,13 +742,28 @@ def _extract_spans(request: ClassifyRequest) -> list[Span]:
                     else resolved.value.date() < received_day
                 ):
                     continue
+                # The email's own date (a newsletter's issue date) is not a deadline.
+                if resolved.value is not None and is_sent_dateline(
+                    span_text,
+                    resolved_day=resolved.value.date(),
+                    has_time=resolved.has_time,
+                    received_day=received_day,
+                    text=text,
+                    start=raw.start,
+                ):
+                    continue
                 span.resolved = resolved.value
                 span.ambiguous = resolved.ambiguous
-                # A date only counts as a deadline when it is attached to a request and not in the past.
+                # A date is a deadline only when it is not past and is tied to a
+                # request: "by"/"due" before it, or a task in the same sentence.
+                # "We shipped it today! Let me know" is a date, not a deadline.
                 span.is_deadline = bool(
                     resolved.value
                     and resolved.value.date() >= received_day
-                    and (has_task or has_deadline_marker_before(text, raw.start))
+                    and (
+                        has_deadline_marker_before(text, raw.start)
+                        or date_in_request_sentence(text, raw.start, request_starts)
+                    )
                 )
             spans.append(span)
     return spans
