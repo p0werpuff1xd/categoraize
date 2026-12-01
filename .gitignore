@@ -133,3 +133,8 @@ _apalache-out/
 # CategorAIze tagger: generated synthetic data is rebuilt by training.generate_synthetic
 fastapi_core/data/synthetic/
 
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+
