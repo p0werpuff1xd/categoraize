@@ -1,166 +1,113 @@
-import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { BRAND, PREDICTION_EXAMPLES, CATEGORY_META } from "../constants";
+import type React from "react";
+import {
+  AbsoluteFill,
+  Img,
+  interpolate,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { BRAND } from "../constants";
 import { Title } from "../components/Title";
 
-const MockEmailRow: React.FC<{
-  id: string;
-  subject: string;
-  excerpt: string;
-  lang: string;
-  predicted: string;
-  score: number;
-  isCorrect: boolean;
+const Annotation: React.FC<{
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+  label: string;
   delay: number;
-}> = ({ id, subject, excerpt, lang, predicted, score, isCorrect, delay }) => {
+}> = ({ x, y, w, h, color, label, delay }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const prog = spring({ frame: Math.max(0, frame - delay), fps, config: { damping: 18, stiffness: 60 } });
-  const scoreProg = spring({ frame: Math.max(0, frame - delay - 20), fps, config: { damping: 25, stiffness: 50 } });
-
-  const catMeta = CATEGORY_META[predicted];
-  const statusColor = isCorrect ? BRAND.green : BRAND.rose;
 
   return (
-    <div
-      style={{
-        background: BRAND.bgCard,
-        border: `1px solid ${BRAND.border}`,
-        borderLeft: `3px solid ${statusColor}`,
-        borderRadius: 10,
-        padding: "12px 16px",
-        opacity: prog,
-        transform: `translateY(${interpolate(prog, [0, 1], [20, 0])}px)`,
-        display: "flex",
-        gap: 16,
-        alignItems: "center",
-      }}
-    >
-      {/* Email info */}
-      <div style={{ flex: 3 }}>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4 }}>
-          <span style={{ fontFamily: "monospace", fontSize: 11, color: BRAND.textDim }}>{id}</span>
-          <span
-            style={{
-              background: BRAND.indigo + "22",
-              border: `1px solid ${BRAND.indigo}44`,
-              borderRadius: 4,
-              padding: "0 6px",
-              fontSize: 10,
-              fontWeight: 700,
-              color: BRAND.indigoBright,
-            }}
-          >
-            {lang.toUpperCase()}
-          </span>
-        </div>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 600, color: BRAND.text, marginBottom: 3 }}>
-          {subject}
-        </div>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: BRAND.textDim, fontStyle: "italic" }}>
-          "{excerpt}"
-        </div>
-      </div>
-
-      {/* Category prediction */}
-      <div style={{ flex: 2, display: "flex", alignItems: "center", gap: 12 }}>
-        <div
-          style={{
-            background: (catMeta?.color ?? BRAND.indigo) + "22",
-            border: `1px solid ${(catMeta?.color ?? BRAND.indigo)}44`,
-            borderRadius: 8,
-            padding: "6px 12px",
-            fontFamily: "system-ui, sans-serif",
-            fontSize: 13,
-            fontWeight: 600,
-            color: catMeta?.color ?? BRAND.indigo,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {catMeta?.emoji ?? "📧"} {catMeta?.label ?? predicted}
-        </div>
-      </div>
-
-      {/* Score bar */}
-      <div style={{ flex: 2 }}>
-        <div style={{ fontFamily: "monospace", fontSize: 11, color: BRAND.textDim, marginBottom: 4 }}>
-          score: {(score * scoreProg).toFixed(3)}
-        </div>
-        <div style={{ height: 6, background: BRAND.bgPanel, borderRadius: 3, overflow: "hidden" }}>
-          <div
-            style={{
-              height: "100%",
-              width: `${score * 100 * scoreProg}%`,
-              background: catMeta?.color ?? BRAND.indigo,
-              borderRadius: 3,
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Status */}
+    <div style={{ position: "absolute", left: x, top: y, width: w * prog, height: h * prog, pointerEvents: "none" }}>
       <div
         style={{
-          fontFamily: "system-ui, sans-serif",
-          fontSize: 20,
-          color: statusColor,
-          flexShrink: 0,
+          position: "absolute",
+          inset: 0,
+          border: `2px solid ${color}`,
+          borderRadius: 6,
+          background: `${color}18`,
+          opacity: prog,
         }}
-      >
-        {isCorrect ? "✓" : "✗"}
-      </div>
+      />
+      {prog > 0.6 && (
+        <div
+          style={{
+            position: "absolute",
+            top: -24,
+            left: 0,
+            fontFamily: "'Space Grotesk', system-ui, sans-serif",
+            fontSize: 11,
+            fontWeight: 700,
+            color,
+            background: BRAND.bg,
+            padding: "2px 7px",
+            borderRadius: 4,
+            border: `1px solid ${color}44`,
+            whiteSpace: "nowrap",
+            opacity: interpolate(prog, [0.6, 1], [0, 1]),
+          }}
+        >
+          {label}
+        </div>
+      )}
     </div>
   );
 };
 
-const WorkflowStep: React.FC<{
-  step: number;
-  label: string;
-  detail: string;
-  color: string;
+const ScreenPanel: React.FC<{
+  src: string;
+  title: string;
   delay: number;
-  active?: boolean;
-}> = ({ step, label, detail, color, delay, active }) => {
+  annotations?: Array<{ x: number; y: number; w: number; h: number; color: string; label: string; annotDelay: number }>;
+  highlight?: string;
+}> = ({ src, title, delay, annotations = [], highlight }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const prog = spring({ frame: Math.max(0, frame - delay), fps, config: { damping: 20, stiffness: 70 } });
+  const prog = spring({ frame: Math.max(0, frame - delay), fps, config: { damping: 20, stiffness: 55 } });
 
   return (
     <div
       style={{
-        display: "flex",
-        gap: 14,
-        alignItems: "flex-start",
         opacity: prog,
-        transform: `translateY(${interpolate(prog, [0, 1], [16, 0])}px)`,
+        transform: `scale(${interpolate(prog, [0, 1], [0.92, 1])}) translateY(${interpolate(prog, [0, 1], [20, 0])}px)`,
+        background: BRAND.bgCard,
+        border: `1px solid ${highlight ? `${highlight}55` : BRAND.border}`,
+        borderTop: `2px solid ${highlight ?? BRAND.indigo}`,
+        borderRadius: 10,
+        overflow: "hidden",
+        position: "relative",
       }}
     >
       <div
         style={{
-          width: 32,
-          height: 32,
-          borderRadius: "50%",
-          background: active ? color : color + "33",
-          border: `2px solid ${color}`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
-          fontSize: 14,
-          fontWeight: 800,
-          color: active ? "#fff" : color,
-          flexShrink: 0,
+          fontSize: 12,
+          fontWeight: 700,
+          color: highlight ?? BRAND.textMuted,
+          padding: "8px 14px",
+          background: BRAND.bgPanel,
+          borderBottom: `1px solid ${BRAND.border}`,
+          letterSpacing: "0.06em",
+          textTransform: "uppercase",
         }}
       >
-        {step}
+        {title}
       </div>
-      <div>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 600, color: active ? color : BRAND.text }}>
-          {label}
-        </div>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: BRAND.textDim, lineHeight: 1.4 }}>
-          {detail}
-        </div>
+      <div style={{ position: "relative" }}>
+        <Img
+          src={staticFile(src)}
+          style={{ width: "100%", display: "block" }}
+        />
+        {annotations.map((a, i) => (
+          <Annotation key={i} x={a.x} y={a.y} w={a.w} h={a.h} color={a.color} label={a.label} delay={a.annotDelay} />
+        ))}
       </div>
     </div>
   );
@@ -170,161 +117,115 @@ export const FinalShowcaseScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const phase2 = frame > 300;
-  const phase3 = frame > 600;
+  const phase2 = frame > 270;
+  const phase3 = frame > 540;
 
-  // Combine correct + incorrect — map to component props
-  const demoEmails = [
-    ...PREDICTION_EXAMPLES.correct.slice(0, 4).map((e) => ({
-      ...e, predicted: e.pred, isCorrect: true, score: 0.72,
-    })),
-    ...PREDICTION_EXAMPLES.incorrect.slice(0, 2).map((e) => ({
-      ...e, predicted: e.pred, isCorrect: false, score: 0.41,
-    })),
-  ];
+  const headerProg = spring({ frame, fps, config: { damping: 22, stiffness: 60 } });
 
   return (
     <AbsoluteFill style={{ background: BRAND.bg }}>
-      <div style={{ padding: "60px 100px", display: "flex", flexDirection: "column", gap: 28, height: "100%", overflow: "hidden" }}>
-        <Title eyebrow="Section 10 — Live System Demo" headline="CategorAIze in action" delay={0} size="sm" />
+      <div
+        style={{
+          padding: "40px 80px 40px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 20,
+          height: "100%",
+          overflow: "hidden",
+        }}
+      >
+        <Title eyebrow="Section 10 — Live System" headline="CategorAIze running in production" delay={0} size="sm" />
 
-        {/* System workflow overview */}
+        {/* Live badge */}
         <div
           style={{
-            background: BRAND.bgPanel,
-            border: `1px solid ${BRAND.indigo}22`,
-            borderRadius: 12,
-            padding: "16px 24px",
             display: "flex",
-            gap: 0,
             alignItems: "center",
+            gap: 10,
+            opacity: headerProg,
           }}
         >
-          {[
-            { label: "Raw Email", detail: "HTML/text", color: BRAND.textMuted },
-            { label: "NLP Pipeline", detail: "clean + tokenize", color: BRAND.amber },
-            { label: "SBERT Embed", detail: "384-dim vector", color: BRAND.indigo },
-            { label: "Hybrid Score", detail: "cos + kw + role", color: BRAND.teal },
-            { label: "NER Tags", detail: "TASK / DATE", color: BRAND.indigoBright },
-            { label: "Category", detail: "top-1 label", color: BRAND.green },
-          ].map((s, i) => {
-            const p = spring({ frame: Math.max(0, frame - i * 12), fps, config: { damping: 22, stiffness: 80 } });
-            return (
-              <React.Fragment key={s.label}>
-                <div
-                  style={{
-                    textAlign: "center",
-                    opacity: p,
-                    transform: `scale(${interpolate(p, [0, 1], [0.7, 1])})`,
-                    padding: "0 12px",
-                  }}
-                >
-                  <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 13, fontWeight: 700, color: s.color }}>
-                    {s.label}
-                  </div>
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, color: BRAND.textDim }}>
-                    {s.detail}
-                  </div>
-                </div>
-                {i < 5 && (
-                  <div style={{ color: BRAND.textDim, fontSize: 18, opacity: p }}>→</div>
-                )}
-              </React.Fragment>
-            );
-          })}
+          <div
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: "50%",
+              background: BRAND.green,
+              boxShadow: `0 0 8px ${BRAND.green}`,
+            }}
+          />
+          <span
+            style={{
+              fontFamily: "system-ui, sans-serif",
+              fontSize: 13,
+              color: BRAND.green,
+              fontWeight: 600,
+            }}
+          >
+            Live — real emails, real classifications, real user corrections
+          </span>
         </div>
 
-        <div style={{ display: "flex", gap: 32 }}>
-          {/* Email results feed */}
-          <div style={{ flex: 3, display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: BRAND.textMuted, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}>
-              B4 System · Test Set Results (from real evaluation)
-            </div>
-            {demoEmails.map((e, i) => (
-              <MockEmailRow
-                key={e.id}
-                id={e.id}
-                subject={e.subject}
-                excerpt={e.bodyExcerpt}
-                lang={e.language}
-                predicted={e.predicted}
-                score={e.score}
-                isCorrect={e.isCorrect}
-                delay={i * 15}
+        {/* Phase 1: Priority inbox */}
+        {!phase2 && (
+          <ScreenPanel
+            src="priority-inbox.png"
+            title="Priority Inbox — P1–P5 ranked, multilingual (English · Filipino · Taglish)"
+            delay={30}
+            highlight={BRAND.indigo}
+            annotations={[
+              { x: 2, y: 110, w: 420, h: 32, color: BRAND.indigo, label: "P4-High tag", annotDelay: 80 },
+              { x: 2, y: 185, w: 180, h: 20, color: BRAND.amber, label: "Filipino body", annotDelay: 100 },
+              { x: 2, y: 320, w: 310, h: 25, color: BRAND.teal, label: "Taglish body", annotDelay: 120 },
+              { x: 230, y: 110, w: 150, h: 22, color: BRAND.rose, label: "Deadline detected", annotDelay: 140 },
+            ]}
+          />
+        )}
+
+        {/* Phase 2: Email detail + label studio side by side */}
+        {phase2 && !phase3 && (
+          <div style={{ display: "flex", gap: 20, flex: 1 }}>
+            <div style={{ flex: 1 }}>
+              <ScreenPanel
+                src="email-detail.png"
+                title="Email Detail — why this priority, label + confidence, correction"
+                delay={280}
+                highlight={BRAND.amber}
+                annotations={[
+                  { x: 2, y: 90, w: 320, h: 90, color: BRAND.amber, label: "Priority breakdown", annotDelay: 320 },
+                  { x: 2, y: 230, w: 260, h: 55, color: BRAND.teal, label: "\"Correct label\" feedback", annotDelay: 360 },
+                ]}
               />
-            ))}
+            </div>
+            <div style={{ flex: 1 }}>
+              <ScreenPanel
+                src="label-studio.png"
+                title="Label Studio — classify any text, see category + language"
+                delay={300}
+                highlight={BRAND.teal}
+                annotations={[
+                  { x: 2, y: 170, w: 310, h: 40, color: BRAND.indigoBright, label: "Taglish input", annotDelay: 340 },
+                  { x: 2, y: 265, w: 250, h: 28, color: BRAND.teal, label: "Language: Taglish · 32 ms", annotDelay: 380 },
+                ]}
+              />
+            </div>
           </div>
+        )}
 
-          {/* Workflow steps */}
-          {phase2 && (
-            <div
-              style={{
-                flex: 1,
-                display: "flex",
-                flexDirection: "column",
-                gap: 16,
-                opacity: spring({ frame: frame - 300, fps }),
-              }}
-            >
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: BRAND.textMuted, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}>
-                User Feedback Loop
-              </div>
-              <WorkflowStep
-                step={1}
-                label="Classify"
-                detail="SBERT + keywords → top category"
-                color={BRAND.indigo}
-                delay={320}
-                active
-              />
-              <WorkflowStep
-                step={2}
-                label="Review"
-                detail="User sees predicted label"
-                color={BRAND.teal}
-                delay={340}
-              />
-              <WorkflowStep
-                step={3}
-                label="Correct (optional)"
-                detail="User selects true category"
-                color={BRAND.amber}
-                delay={360}
-              />
-              <WorkflowStep
-                step={4}
-                label="Rocchio Update"
-                detail="O(d) centroid shift — no retraining"
-                color={BRAND.green}
-                delay={380}
-              />
-              <WorkflowStep
-                step={5}
-                label="Improved next time"
-                detail="Updated centroid improves future similar emails"
-                color={BRAND.indigoBright}
-                delay={400}
-              />
-
-              {phase3 && (
-                <div
-                  style={{
-                    marginTop: 8,
-                    background: BRAND.bgPanel,
-                    border: `1px solid ${BRAND.indigo}33`,
-                    borderRadius: 10,
-                    padding: "12px 16px",
-                    opacity: spring({ frame: frame - 600, fps }),
-                  }}
-                >
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: BRAND.textMuted, lineHeight: 1.5 }}>
-                    <strong style={{ color: BRAND.indigoBright }}>Note:</strong> Live app screenshots blocked (requires DB + OAuth). Numbers shown are from the actual B4 test run on 100 held-out emails.
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        {/* Phase 3: Contacts */}
+        {phase3 && (
+          <ScreenPanel
+            src="contacts.png"
+            title="Contacts — sender roles feed into priority scoring (Director +2, Manager +1, VIP → P4+)"
+            delay={550}
+            highlight={BRAND.green}
+            annotations={[
+              { x: 320, y: 30, w: 220, h: 25, color: BRAND.indigo, label: "Role: Manager +1", annotDelay: 590 },
+              { x: 320, y: 185, w: 220, h: 25, color: BRAND.green, label: "VIP → raised to P4", annotDelay: 610 },
+              { x: 320, y: 130, w: 220, h: 25, color: BRAND.amber, label: "Director/Executive +2", annotDelay: 630 },
+            ]}
+          />
+        )}
       </div>
     </AbsoluteFill>
   );
