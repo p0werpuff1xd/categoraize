@@ -1,0 +1,114 @@
+{
+  "_note": "CategorAIze Video Production — Repository & Research Audit",
+  "_generated": "2026-12-03",
+  "implementation": {
+    "SBERT_model": "paraphrase-multilingual-MiniLM-L12-v2",
+    "embedding_dim": 384,
+    "threshold": 0.35,
+    "keyword_weight": 0.30,
+    "role_weight": 0.02,
+    "rocchio_alpha_feedback": 0.20,
+    "rocchio_beta_feedback": 0.15,
+    "rocchio_alpha_centroid_blend": 1.0,
+    "rocchio_beta_centroid_blend": 4.0,
+    "tagger_model": "v6",
+    "tagger_architecture": "Bi-LSTM-CRF",
+    "tagger_word_dim": 100,
+    "tagger_char_dim": 30,
+    "tagger_char_filters": 50,
+    "tagger_casing_dim": 4,
+    "tagger_hidden": 128,
+    "tagger_dropout": 0.5,
+    "tagger_bio_labels": ["O","B-TASK","I-TASK","B-DATE","I-DATE"],
+    "source": "VERIFIED FROM SOURCE CODE (fastapi_core/app/algorithms/, fastapi_core/config/tuned.json, fastapi_core/models/tagger/v6/)"
+  },
+  "dataset": {
+    "train_size": 300,
+    "dev_size": 30,
+    "test_size": 100,
+    "languages": {"en": 34, "mixed": 33, "tl": 33},
+    "language_pct": {"en": "34%", "mixed": "33%", "tl": "33%"},
+    "categories": ["alerts","finance_billing","job_search","meetings","personal","promotions","school","work_tasks"],
+    "test_category_counts": {
+      "alerts": 12, "finance_billing": 13, "job_search": 9, "meetings": 12,
+      "personal": 14, "promotions": 13, "school": 13, "work_tasks": 14
+    },
+    "source": "VERIFIED FROM DATASET (fastapi_core/data/categoraize-dataset/data/)"
+  },
+  "evaluation": {
+    "B1": {
+      "accuracy": 0.680, "correct": 68, "total": 100,
+      "macro_f1": 0.725,
+      "accuracy_ci_95": [0.590, 0.770],
+      "per_category_f1": {
+        "alerts": 0.957, "finance_billing": 0.880, "job_search": 0.737,
+        "meetings": 0.667, "personal": 0.783, "promotions": 0.720,
+        "school": 0.556, "work_tasks": 0.500
+      },
+      "source": "VERIFIED FROM EXPERIMENTAL OUTPUT (eval/results/B1_test.json)"
+    },
+    "B2": {
+      "accuracy": 0.190, "correct": 19, "total": 100,
+      "note": "72/100 predicted null (below threshold); pure zero-shot SBERT with no keyword boost",
+      "source": "VERIFIED FROM EXPERIMENTAL OUTPUT (eval/results/B2_test.json)"
+    },
+    "B3": {
+      "accuracy": 0.770, "correct": 77, "total": 100,
+      "source": "VERIFIED FROM EXPERIMENTAL OUTPUT (eval/results/B3_test.json)"
+    },
+    "B4": {
+      "accuracy": 0.770, "correct": 77, "total": 100,
+      "macro_f1": 0.770,
+      "accuracy_ci_95": [0.690, 0.850],
+      "per_category_f1": {
+        "alerts": 0.917, "finance_billing": 0.889, "job_search": 0.706,
+        "meetings": 0.640, "personal": 0.933, "promotions": 0.818,
+        "school": 0.667, "work_tasks": 0.588
+      },
+      "language_accuracy": {"en": 0.794, "mixed": 0.788, "tl": 0.727},
+      "source": "VERIFIED FROM EXPERIMENTAL OUTPUT (eval/results/B4_test.json)"
+    },
+    "improvement_B1_to_B4": {
+      "accuracy_pp": 9.0,
+      "macro_f1_pp": 4.5,
+      "relative_accuracy": "13.2%"
+    }
+  },
+  "tagger_metrics": {
+    "entity_f1_synthetic_test": 0.9875,
+    "entity_f1_holdout": 0.8632,
+    "TASK_f1_holdout": 0.7317,
+    "DATE_f1_holdout": 0.9630,
+    "dev_f1_chosen_config": 0.873,
+    "source": "VERIFIED FROM EXPERIMENTAL OUTPUT (models/tagger/v6/metrics.json)"
+  },
+  "bio_examples": {
+    "test-en-002": {
+      "spans": [
+        {"label": "TASK", "text": "Could you review slides 6 and 7"},
+        {"label": "DATE", "text": "next week"}
+      ],
+      "source": "ACTUAL TAGGER OUTPUT (Bi-LSTM-CRF v6, run in previous session)"
+    },
+    "test-mixed-001": {
+      "spans": [
+        {"label": "TASK", "text": "check naman nung consumer lag sa Kafka"},
+        {"label": "TASK", "text": "Kailangan ko ng update bago ang standup"},
+        {"label": "DATE", "text": "bukas ng 9:30 AM"}
+      ],
+      "source": "ACTUAL TAGGER OUTPUT (Bi-LSTM-CRF v6, run in previous session)"
+    },
+    "test-tl-003": {
+      "spans": [
+        {"label": "TASK", "text": "kailangan ko ng pirma mo sa kontrata"},
+        {"label": "DATE", "text": "ngayong Biyernes"},
+        {"label": "TASK", "text": "Huwag mong kalimutan"}
+      ],
+      "source": "ACTUAL TAGGER OUTPUT (Bi-LSTM-CRF v6, run in previous session)"
+    }
+  },
+  "blockers": {
+    "app_browser_recording": "BLOCKED — web app requires DB (PostgreSQL/Redis), OAuth credentials, and full env setup. Cannot start in this cloud container. App mockup screenshots used instead, clearly labeled as ILLUSTRATIVE VISUALIZATION.",
+    "sbert_live_scores": "BLOCKED — SBERT model (paraphrase-multilingual-MiniLM-L12-v2) failed to load from HuggingFace in this environment. Scores from pre-computed B4_test.json used instead."
+  }
+}

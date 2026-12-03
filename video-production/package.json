@@ -1,0 +1,29 @@
+{
+  "name": "categoraize-video-production",
+  "version": "1.0.0",
+  "description": "CategorAIze NLP Final Project — Video Production Pipeline",
+  "scripts": {
+    "start": "npx remotion studio --browser-executable=/opt/pw-browsers/chromium",
+    "build": "npx remotion bundle",
+    "demo:audit": "node scripts/audit/audit.mjs",
+    "demo:experiments": "python3 scripts/experiments/run-experiments.py",
+    "video:preview": "npx remotion render src/index.ts Preview renders/CategorAIze_Preview.mp4 --browser-executable=/opt/pw-browsers/chromium --codec=h264 --width=1280 --height=720 --jpeg-quality=80 --concurrency=2",
+    "video:render": "npx remotion render src/index.ts CategorAIzeFull renders/CategorAIze_Silent_Master.mp4 --browser-executable=/opt/pw-browsers/chromium --codec=h264 --width=1920 --height=1080 --jpeg-quality=90 --concurrency=4",
+    "video:guide": "npx remotion render src/index.ts VoiceoverGuide renders/CategorAIze_Voiceover_Guide.mp4 --browser-executable=/opt/pw-browsers/chromium --codec=h264 --width=1920 --height=1080",
+    "video:scene": "npx remotion render src/index.ts",
+    "video:final": "node scripts/rendering/final-render.mjs",
+    "video:produce": "node scripts/rendering/produce.mjs"
+  },
+  "dependencies": {
+    "remotion": "4.0.279",
+    "@remotion/cli": "4.0.279",
+    "@remotion/renderer": "4.0.279",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.1",
+    "@types/react-dom": "18.3.1",
+    "typescript": "5.3.3"
+  }
+}
