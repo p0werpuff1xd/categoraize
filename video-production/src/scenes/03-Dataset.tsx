@@ -59,6 +59,7 @@ const SplitBar: React.FC<{ delay: number }> = ({ delay }) => {
 
 export const DatasetScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
   const phase2 = frame > 300;
   const phase3 = frame > 600;
@@ -130,7 +131,6 @@ export const DatasetScene: React.FC = () => {
                 color: BRAND.amber,
               },
             ].map((card, i) => {
-              const { fps } = useVideoConfig();
               const prog = spring({ frame: Math.max(0, frame - i * 15), fps, config: { damping: 18, stiffness: 60 } });
               return (
                 <div
