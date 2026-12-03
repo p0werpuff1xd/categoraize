@@ -1,5 +1,5 @@
-import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig, Sequence } from "remotion";
+import type React from "react";
+import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, } from "remotion";
 import { BRAND, DEMO_EMAILS, CATEGORY_META } from "../constants";
 
 const EmailCard: React.FC<{
@@ -49,7 +49,7 @@ const EmailCard: React.FC<{
           </div>
           <div
             style={{
-              background: BRAND.indigo + "22",
+              background: `${BRAND.indigo}22`,
               border: `1px solid ${BRAND.indigo}44`,
               borderRadius: 6,
               padding: "2px 8px",
@@ -70,7 +70,7 @@ const EmailCard: React.FC<{
             display: "inline-flex",
             alignItems: "center",
             gap: 5,
-            background: catMeta.color + "22",
+            background: `${catMeta.color}22`,
             border: `1px solid ${catMeta.color}44`,
             borderRadius: 6,
             padding: "3px 8px",
@@ -116,8 +116,18 @@ export const ColdOpen: React.FC = () => {
     { x: 940,  y: 580, rotation: 2  },
   ];
 
+  // Real inbox screenshot fades in briefly before the brand overlay blurs over it
+  const inboxRevealProg = spring({ frame: Math.max(0, frame - 60), fps, config: { damping: 20, stiffness: 40 } });
+  const inboxFadeOut = interpolate(frame, [240, 320], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
   return (
     <AbsoluteFill style={{ background: BRAND.bg }}>
+      {/* Real priority inbox — glimpse of the live system before brand reveal */}
+      <div style={{ position: "absolute", inset: 0, opacity: inboxRevealProg * inboxFadeOut }}>
+        <Img src={staticFile("priority-inbox.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }} />
+        <div style={{ position: "absolute", inset: 0, background: "rgba(13,14,20,0.55)" }} />
+      </div>
+
       {/* Subtle radial glow */}
       <div
         style={{

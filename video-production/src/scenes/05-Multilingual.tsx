@@ -1,8 +1,8 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { BRAND, MODEL_CONFIG } from "../constants";
 import { Title } from "../components/Title";
-import { EmbeddingViz, VectorSpace } from "../components/EmbeddingViz";
+import { EmbeddingViz, } from "../components/EmbeddingViz";
 
 const emails = [
   { lang: "English",  flag: "🇬🇧", badge: "EN",  text: "Please submit the updated report tomorrow." },
@@ -69,7 +69,7 @@ export const MultilingualScene: React.FC = () => {
                       <div
                         style={{
                           display: "inline-block",
-                          background: BRAND.indigo + "22",
+                          background: `${BRAND.indigo}22`,
                           border: `1px solid ${BRAND.indigo}44`,
                           borderRadius: 4,
                           padding: "1px 6px",
@@ -125,7 +125,7 @@ export const MultilingualScene: React.FC = () => {
                 <React.Fragment key={step}>
                   <div
                     style={{
-                      background: BRAND.indigo + "22",
+                      background: `${BRAND.indigo}22`,
                       border: `1px solid ${BRAND.indigo}44`,
                       borderRadius: 8,
                       padding: "8px 14px",
@@ -173,21 +173,40 @@ export const MultilingualScene: React.FC = () => {
           </div>
         )}
 
-        {/* Key insight */}
+        {/* Key insight + live language detection side-by-side */}
         {phase3 && (
-          <div
-            style={{
-              background: `linear-gradient(135deg, ${BRAND.teal}18, ${BRAND.bgCard})`,
-              border: `1px solid ${BRAND.teal}44`,
-              borderRadius: 12,
-              padding: "16px 24px",
-              opacity: spring({ frame: frame - 480, fps, config: { damping: 18, stiffness: 60 } }),
-            }}
-          >
-            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: BRAND.text, lineHeight: 1.5 }}>
-              <strong style={{ color: BRAND.teal }}>Result:</strong> All three embeddings achieve high cosine similarity (&gt;0.70) with the
-              {" "}<strong style={{ color: BRAND.indigoBright }}>work_tasks</strong> category centroid — despite using different languages.
-              The multilingual model maps semantically equivalent sentences to neighboring regions in the 384-dimensional space.
+          <div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
+            <div
+              style={{
+                flex: 1,
+                background: `linear-gradient(135deg, ${BRAND.teal}18, ${BRAND.bgCard})`,
+                border: `1px solid ${BRAND.teal}44`,
+                borderRadius: 12,
+                padding: "16px 24px",
+                opacity: spring({ frame: frame - 480, fps, config: { damping: 18, stiffness: 60 } }),
+              }}
+            >
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: BRAND.text, lineHeight: 1.6 }}>
+                <strong style={{ color: BRAND.teal }}>Result:</strong> All three embeddings achieve high cosine similarity (&gt;0.70) with the
+                {" "}<strong style={{ color: BRAND.indigoBright }}>work_tasks</strong> centroid — despite using different languages.
+                The multilingual model maps semantically equivalent sentences to the same region of the 384-dimensional space.
+              </div>
+            </div>
+            <div
+              style={{
+                flex: 1,
+                background: BRAND.bgCard,
+                border: `2px solid ${BRAND.teal}55`,
+                borderRadius: 10,
+                overflow: "hidden",
+                opacity: spring({ frame: Math.max(0, frame - 500), fps, config: { damping: 20, stiffness: 55 } }),
+                transform: `translateY(${interpolate(spring({ frame: Math.max(0, frame - 500), fps, config: { damping: 20, stiffness: 55 } }), [0, 1], [20, 0])}px)`,
+              }}
+            >
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, fontWeight: 700, color: BRAND.teal, padding: "7px 14px", background: BRAND.bgPanel, borderBottom: `1px solid ${BRAND.border}`, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                Live App — Taglish email classified · language auto-detected
+              </div>
+              <Img src={staticFile("label-studio.png")} style={{ width: "100%", display: "block" }} />
             </div>
           </div>
         )}

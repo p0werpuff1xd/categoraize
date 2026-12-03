@@ -1,5 +1,5 @@
-import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import type React from "react";
+import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { BRAND, MODEL_CONFIG, PREDICTION_EXAMPLES } from "../constants";
 import { Title } from "../components/Title";
 import { MathBlock, ComplexityBadge } from "../components/MathBlock";
@@ -7,7 +7,7 @@ import { EmbeddingViz } from "../components/EmbeddingViz";
 
 const wrongExample = PREDICTION_EXAMPLES.incorrect[0]; // test-en-001: work_tasks → meetings
 
-const VectorArrow: React.FC<{
+const _VectorArrow: React.FC<{
   from: { x: number; y: number };
   to: { x: number; y: number };
   color: string;
@@ -52,64 +52,87 @@ export const FeedbackScene: React.FC = () => {
       <div style={{ padding: "60px 120px", display: "flex", flexDirection: "column", gap: 28, height: "100%", overflow: "hidden" }}>
         <Title eyebrow="Section 6 — Rocchio Feedback" headline="Learning from mistakes" delay={0} size="sm" />
 
-        {/* Misclassification example */}
-        <div
-          style={{
-            background: BRAND.bgCard,
-            border: `1px solid ${BRAND.rose}33`,
-            borderRadius: 12,
-            padding: "16px 20px",
-            display: "flex",
-            gap: 24,
-            alignItems: "center",
-          }}
-        >
-          <div style={{ flex: 2 }}>
-            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: BRAND.textDim, marginBottom: 4 }}>
-              {wrongExample.id} · {wrongExample.language.toUpperCase()}
+        {/* Misclassification example + live app screenshot side-by-side */}
+        <div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
+          {/* Abstract card (left) */}
+          <div
+            style={{
+              flex: 1,
+              background: BRAND.bgCard,
+              border: `1px solid ${BRAND.rose}33`,
+              borderRadius: 12,
+              padding: "16px 20px",
+              display: "flex",
+              flexDirection: "column",
+              gap: 14,
+            }}
+          >
+            <div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: BRAND.textDim, marginBottom: 4 }}>
+                {wrongExample.id} · {wrongExample.language.toUpperCase()}
+              </div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 600, color: BRAND.text, marginBottom: 8 }}>
+                {wrongExample.subject}
+              </div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: BRAND.textMuted, fontStyle: "italic" }}>
+                "{wrongExample.bodyExcerpt}"
+              </div>
             </div>
-            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 600, color: BRAND.text, marginBottom: 8 }}>
-              {wrongExample.subject}
-            </div>
-            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: BRAND.textMuted, fontStyle: "italic" }}>
-              "{wrongExample.bodyExcerpt}"
+            <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+              <div>
+                <div style={{ fontSize: 11, color: BRAND.textDim, marginBottom: 4 }}>Predicted</div>
+                <div style={{ background: `${BRAND.rose}22`, border: `1px solid ${BRAND.rose}44`, borderRadius: 8, padding: "6px 14px", fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 700, color: BRAND.rose }}>
+                  📅 meetings
+                </div>
+              </div>
+              <div style={{ fontSize: 20, color: BRAND.textDim }}>→</div>
+              <div>
+                <div style={{ fontSize: 11, color: BRAND.textDim, marginBottom: 4 }}>User corrects to</div>
+                <div style={{ background: `${BRAND.green}22`, border: `1px solid ${BRAND.green}44`, borderRadius: 8, padding: "6px 14px", fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 700, color: BRAND.green }}>
+                  💼 work_tasks
+                </div>
+              </div>
             </div>
           </div>
-          <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-            <div>
-              <div style={{ fontSize: 11, color: BRAND.textDim, marginBottom: 4 }}>Predicted</div>
-              <div
-                style={{
-                  background: BRAND.rose + "22",
-                  border: `1px solid ${BRAND.rose}44`,
-                  borderRadius: 8,
-                  padding: "6px 14px",
-                  fontFamily: "system-ui, sans-serif",
-                  fontSize: 15,
-                  fontWeight: 700,
-                  color: BRAND.rose,
-                }}
-              >
-                📅 meetings
-              </div>
+
+          {/* Live app screenshot (right) — shows the real "Correct label" UI */}
+          <div
+            style={{
+              flex: 1,
+              background: BRAND.bgCard,
+              border: `2px solid ${BRAND.teal}55`,
+              borderRadius: 10,
+              overflow: "hidden",
+              opacity: spring({ frame: Math.max(0, frame - 20), fps, config: { damping: 20, stiffness: 55 } }),
+              transform: `translateY(${interpolate(spring({ frame: Math.max(0, frame - 20), fps, config: { damping: 20, stiffness: 55 } }), [0, 1], [20, 0])}px)`,
+            }}
+          >
+            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, fontWeight: 700, color: BRAND.teal, padding: "7px 14px", background: BRAND.bgPanel, borderBottom: `1px solid ${BRAND.border}`, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+              Live App — Email Detail · "Correct label" triggers Rocchio update
             </div>
-            <div style={{ fontSize: 24, color: BRAND.textDim }}>→</div>
-            <div>
-              <div style={{ fontSize: 11, color: BRAND.textDim, marginBottom: 4 }}>Corrected to</div>
-              <div
-                style={{
-                  background: BRAND.green + "22",
-                  border: `1px solid ${BRAND.green}44`,
-                  borderRadius: 8,
-                  padding: "6px 14px",
-                  fontFamily: "system-ui, sans-serif",
-                  fontSize: 15,
-                  fontWeight: 700,
-                  color: BRAND.green,
-                }}
-              >
-                💼 work_tasks
-              </div>
+            <div style={{ position: "relative" }}>
+              <Img src={staticFile("email-detail.png")} style={{ width: "100%", display: "block" }} />
+              {/* Annotation over the feedback buttons */}
+              {frame > 60 && (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: "2%",
+                    top: "58%",
+                    width: `${interpolate(spring({ frame: frame - 60, fps, config: { damping: 18, stiffness: 60 } }), [0, 1], [0, 70])}%`,
+                    height: "14%",
+                    border: `2px solid ${BRAND.teal}`,
+                    borderRadius: 6,
+                    background: `${BRAND.teal}18`,
+                    pointerEvents: "none",
+                  }}
+                />
+              )}
+              {frame > 80 && (
+                <div style={{ position: "absolute", top: "53%", left: "2%", fontFamily: "system-ui, sans-serif", fontSize: 10, fontWeight: 700, color: BRAND.teal, background: BRAND.bg, padding: "2px 7px", borderRadius: 4, border: `1px solid ${BRAND.teal}44`, opacity: interpolate(spring({ frame: frame - 80, fps }), [0, 1], [0, 1]) }}>
+                  User clicks "Correct label" here
+                </div>
+              )}
             </div>
           </div>
         </div>

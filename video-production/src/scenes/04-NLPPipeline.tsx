@@ -1,5 +1,5 @@
-import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import type React from "react";
+import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { BRAND } from "../constants";
 import { Title } from "../components/Title";
 
@@ -46,7 +46,7 @@ const TextStep: React.FC<{
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
           <div
             style={{
-              background: color + "22",
+              background: `${color}22`,
               border: `1px solid ${color}44`,
               borderRadius: 6,
               padding: "2px 10px",
@@ -105,7 +105,7 @@ const TokenDisplay: React.FC<{ tokens: string[]; delay: number }> = ({ tokens, d
           <div
             key={i}
             style={{
-              background: BRAND.indigo + "22",
+              background: `${BRAND.indigo}22`,
               border: `1px solid ${BRAND.indigo}44`,
               borderRadius: 8,
               padding: "6px 12px",
@@ -127,10 +127,12 @@ const TokenDisplay: React.FC<{ tokens: string[]; delay: number }> = ({ tokens, d
 
 export const NLPPipeline: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const p2 = frame > 180;
   const p3 = frame > 360;
   const p4 = frame > 540;
   const p5 = frame > 660;
+  const p6 = frame > 780;
 
   return (
     <AbsoluteFill style={{ background: BRAND.bg }}>
@@ -168,7 +170,7 @@ export const NLPPipeline: React.FC = () => {
             <div>
               <div
                 style={{
-                  background: BRAND.indigo + "22",
+                  background: `${BRAND.indigo}22`,
                   border: `1px solid ${BRAND.indigo}44`,
                   borderRadius: 6,
                   padding: "2px 10px",
@@ -193,7 +195,7 @@ export const NLPPipeline: React.FC = () => {
         {p5 && (
           <div
             style={{
-              background: BRAND.amber + "11",
+              background: `${BRAND.amber}11`,
               border: `1px solid ${BRAND.amber}33`,
               borderRadius: 10,
               padding: "14px 20px",
@@ -210,7 +212,7 @@ export const NLPPipeline: React.FC = () => {
         )}
 
         {/* Negation example */}
-        {p5 && (
+        {p5 && !p6 && (
           <div style={{ display: "flex", gap: 24 }}>
             <div style={{ flex: 1, background: BRAND.bgCard, border: `1px solid ${BRAND.green}33`, borderRadius: 10, padding: "14px 18px" }}>
               <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: BRAND.green, fontWeight: 700, marginBottom: 6 }}>
@@ -234,6 +236,25 @@ export const NLPPipeline: React.FC = () => {
                 → Semantic: attending / available ⚠️
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Live system: Label Studio running the real pipeline */}
+        {p6 && (
+          <div
+            style={{
+              opacity: spring({ frame: frame - 780, fps, config: { damping: 20, stiffness: 55 } }),
+              transform: `translateY(${interpolate(spring({ frame: frame - 780, fps, config: { damping: 20, stiffness: 55 } }), [0, 1], [24, 0])}px)`,
+              background: BRAND.bgCard,
+              border: `2px solid ${BRAND.indigo}55`,
+              borderRadius: 10,
+              overflow: "hidden",
+            }}
+          >
+            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, fontWeight: 700, color: BRAND.indigoBright, padding: "7px 14px", background: BRAND.bgPanel, borderBottom: `1px solid ${BRAND.border}`, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+              Live System — Label Studio · same pipeline running on real Taglish input (32 ms)
+            </div>
+            <Img src={staticFile("label-studio.png")} style={{ width: "100%", display: "block" }} />
           </div>
         )}
       </div>
