@@ -1,4 +1,4 @@
-import type React from "react";
+import React from "react";
 import {
   AbsoluteFill,
   Img,
@@ -9,49 +9,60 @@ import {
   useVideoConfig,
 } from "remotion";
 import { BRAND } from "../constants";
-import { Title } from "../components/Title";
 
-const Annotation: React.FC<{
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  color: string;
-  label: string;
-  delay: number;
-}> = ({ x, y, w, h, color, label, delay }) => {
+// ─── Shared helpers ────────────────────────────────────────────────────────
+
+const sp = (frame: number, fps: number, delay = 0, cfg = { damping: 20, stiffness: 60 }) =>
+  spring({ frame: Math.max(0, frame - delay), fps, config: cfg });
+
+/** Animated highlight box drawn over the screenshot */
+const Spot: React.FC<{
+  xPct: number; yPct: number; wPct: number; hPct: number;
+  color: string; delay: number; label?: string; labelPos?: "top" | "bottom";
+}> = ({ xPct, yPct, wPct, hPct, color, delay, label, labelPos = "top" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const prog = spring({ frame: Math.max(0, frame - delay), fps, config: { damping: 18, stiffness: 60 } });
-
+  const p = sp(frame, fps, delay, { damping: 18, stiffness: 55 });
+  const lp = sp(frame, fps, delay + 10, { damping: 18, stiffness: 70 });
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: w * prog, height: h * prog, pointerEvents: "none" }}>
+    <div
+      style={{
+        position: "absolute",
+        left: `${xPct}%`,
+        top: `${yPct}%`,
+        width: `${wPct * p}%`,
+        height: `${hPct}%`,
+        pointerEvents: "none",
+      }}
+    >
       <div
         style={{
           position: "absolute",
           inset: 0,
           border: `2px solid ${color}`,
-          borderRadius: 6,
-          background: `${color}18`,
-          opacity: prog,
+          borderRadius: 5,
+          background: `${color}20`,
+          opacity: p,
+          boxShadow: `0 0 12px ${color}44`,
         }}
       />
-      {prog > 0.6 && (
+      {label && lp > 0.4 && (
         <div
           style={{
             position: "absolute",
-            top: -24,
+            [labelPos]: labelPos === "top" ? -26 : "auto",
+            bottom: labelPos === "bottom" ? -26 : "auto",
             left: 0,
             fontFamily: "'Space Grotesk', system-ui, sans-serif",
             fontSize: 11,
             fontWeight: 700,
             color,
             background: BRAND.bg,
-            padding: "2px 7px",
+            padding: "2px 8px",
             borderRadius: 4,
             border: `1px solid ${color}44`,
             whiteSpace: "nowrap",
-            opacity: interpolate(prog, [0.6, 1], [0, 1]),
+            opacity: interpolate(lp, [0.4, 1], [0, 1]),
           }}
         >
           {label}
@@ -61,172 +72,399 @@ const Annotation: React.FC<{
   );
 };
 
-const ScreenPanel: React.FC<{
-  src: string;
-  title: string;
-  delay: number;
-  annotations?: Array<{ x: number; y: number; w: number; h: number; color: string; label: string; annotDelay: number }>;
-  highlight?: string;
-}> = ({ src, title, delay, annotations = [], highlight }) => {
+/** Algorithm badge pill */
+const AlgoBadge: React.FC<{ n: string; label: string; color: string; delay: number }> = ({ n, label, color, delay }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const prog = spring({ frame: Math.max(0, frame - delay), fps, config: { damping: 20, stiffness: 55 } });
-
+  const p = sp(frame, fps, delay);
   return (
     <div
       style={{
-        opacity: prog,
-        transform: `scale(${interpolate(prog, [0, 1], [0.92, 1])}) translateY(${interpolate(prog, [0, 1], [20, 0])}px)`,
-        background: BRAND.bgCard,
-        border: `1px solid ${highlight ? `${highlight}55` : BRAND.border}`,
-        borderTop: `2px solid ${highlight ?? BRAND.indigo}`,
-        borderRadius: 10,
-        overflow: "hidden",
-        position: "relative",
+        opacity: p,
+        transform: `translateY(${interpolate(p, [0, 1], [16, 0])}px)`,
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        background: `${color}18`,
+        border: `1px solid ${color}55`,
+        borderRadius: 8,
+        padding: "8px 16px",
       }}
     >
       <div
         style={{
-          fontFamily: "'Space Grotesk', system-ui, sans-serif",
+          width: 24,
+          height: 24,
+          borderRadius: "50%",
+          background: color,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: "system-ui, sans-serif",
           fontSize: 12,
-          fontWeight: 700,
-          color: highlight ?? BRAND.textMuted,
-          padding: "8px 14px",
-          background: BRAND.bgPanel,
-          borderBottom: `1px solid ${BRAND.border}`,
-          letterSpacing: "0.06em",
-          textTransform: "uppercase",
+          fontWeight: 800,
+          color: BRAND.bg,
+          flexShrink: 0,
         }}
       >
-        {title}
+        {n}
       </div>
-      <div style={{ position: "relative" }}>
-        <Img
-          src={staticFile(src)}
-          style={{ width: "100%", display: "block" }}
-        />
-        {annotations.map((a, i) => (
-          <Annotation key={i} x={a.x} y={a.y} w={a.w} h={a.h} color={a.color} label={a.label} delay={a.annotDelay} />
-        ))}
+      <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 600, color, whiteSpace: "nowrap" }}>
+        {label}
+      </span>
+    </div>
+  );
+};
+
+/** Animated horizontal bar for similarity scores */
+const SimBar: React.FC<{ label: string; score: number; color: string; delay: number; active?: boolean }> = ({ label, score, color, delay, active }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = sp(frame, fps, delay);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+      <div style={{ width: 110, fontFamily: "system-ui, sans-serif", fontSize: 12, color: active ? color : BRAND.textMuted, fontWeight: active ? 700 : 400, textAlign: "right", flexShrink: 0 }}>
+        {label}
+      </div>
+      <div style={{ flex: 1, background: BRAND.bgPanel, borderRadius: 4, height: 14, overflow: "hidden" }}>
+        <div style={{ width: `${score * 100 * p}%`, height: "100%", background: active ? color : `${color}55`, borderRadius: 4, transition: "none" }} />
+      </div>
+      <div style={{ width: 36, fontFamily: "monospace", fontSize: 12, color: active ? color : BRAND.textDim }}>
+        {(score * p).toFixed(2)}
       </div>
     </div>
   );
 };
 
+/** BIO token chip */
+const BioChip: React.FC<{ token: string; tag: string; delay: number }> = ({ token, tag, delay }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = sp(frame, fps, delay, { damping: 18, stiffness: 80 });
+  const tagColor = tag.includes("DATE") ? BRAND.amber : tag.includes("TASK") ? BRAND.teal : BRAND.textDim;
+  return (
+    <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 3, opacity: p, transform: `scale(${interpolate(p, [0, 1], [0.6, 1])})` }}>
+      <div style={{ background: `${tagColor}22`, border: `1px solid ${tagColor}44`, borderRadius: 5, padding: "3px 8px", fontFamily: "monospace", fontSize: 12, color: BRAND.text }}>
+        {token}
+      </div>
+      <div style={{ fontFamily: "monospace", fontSize: 9, color: tagColor, fontWeight: 700 }}>{tag}</div>
+    </div>
+  );
+};
+
+// ─── Main scene ─────────────────────────────────────────────────────────────
+
 export const FinalShowcaseScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const phase2 = frame > 270;
-  const phase3 = frame > 540;
+  // Phase boundaries (900 frames total = 30s)
+  const phase2 = frame >= 180;  // SBERT explanation
+  const phase3 = frame >= 390;  // Bi-LSTM-CRF explanation
+  const phase4 = frame >= 580;  // Rocchio explanation
+  const phase5 = frame >= 760;  // All 3 annotated together
 
-  const headerProg = spring({ frame, fps, config: { damping: 22, stiffness: 60 } });
+  // Inbox column width: full → 60% when panel slides in
+  const panelOpen = phase2 && !phase5;
+  const inboxWidthPct = panelOpen
+    ? interpolate(frame, [180, 240], [100, 60], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    : 100;
+
+  const panelProg = sp(frame, fps, 190, { damping: 22, stiffness: 50 });
+  const p5prog = sp(frame, fps, 760, { damping: 20, stiffness: 50 });
 
   return (
-    <AbsoluteFill style={{ background: BRAND.bg }}>
+    <AbsoluteFill style={{ background: BRAND.bg, overflow: "hidden" }}>
+
+      {/* ── HEADER BAR ───────────────────────────────────────────────────── */}
       <div
         style={{
-          padding: "40px 80px 40px",
+          position: "absolute",
+          top: 0, left: 0, right: 0,
+          zIndex: 10,
           display: "flex",
-          flexDirection: "column",
-          gap: 20,
-          height: "100%",
-          overflow: "hidden",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "18px 48px 14px",
+          background: `linear-gradient(180deg, ${BRAND.bg}EE 0%, ${BRAND.bg}00 100%)`,
         }}
       >
-        <Title eyebrow="Section 10 — Live System" headline="CategorAIze running in production" delay={0} size="sm" />
+        <div style={{ opacity: sp(frame, fps, 0) }}>
+          <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: BRAND.indigo, marginBottom: 4 }}>
+            Section 10 — Live System Demonstration
+          </div>
+          <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 28, fontWeight: 800, color: BRAND.text, letterSpacing: "-0.02em" }}>
+            Priority Inbox — 3 algorithms, one unified view
+          </div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, opacity: sp(frame, fps, 20) }}>
+          <div style={{ width: 9, height: 9, borderRadius: "50%", background: BRAND.green, boxShadow: `0 0 8px ${BRAND.green}` }} />
+          <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 600, color: BRAND.green }}>Live</span>
+        </div>
+      </div>
 
-        {/* Live badge */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            opacity: headerProg,
-          }}
-        >
-          <div
-            style={{
-              width: 10,
-              height: 10,
-              borderRadius: "50%",
-              background: BRAND.green,
-              boxShadow: `0 0 8px ${BRAND.green}`,
-            }}
+      {/* ── BODY: inbox + side panel ─────────────────────────────────────── */}
+      <div style={{ position: "absolute", top: 90, bottom: 0, left: 0, right: 0, display: "flex" }}>
+
+        {/* Inbox screenshot column */}
+        <div style={{ width: `${inboxWidthPct}%`, position: "relative", overflow: "hidden", transition: "none" }}>
+          <Img
+            src={staticFile("priority-inbox.png")}
+            style={{ width: "100%", display: "block" }}
           />
-          <span
-            style={{
-              fontFamily: "system-ui, sans-serif",
-              fontSize: 13,
-              color: BRAND.green,
-              fontWeight: 600,
-            }}
-          >
-            Live — real emails, real classifications, real user corrections
-          </span>
+
+          {/* ── Phase 1 annotations: overview ── */}
+          {!phase2 && (
+            <>
+              <Spot xPct={0} yPct={9}  wPct={100} hPct={12} color={BRAND.border}  delay={40} />
+              <Spot xPct={0} yPct={9}  wPct={28}  hPct={6}  color={BRAND.indigo}  delay={60}  label="① SBERT → Orders (0.47)" />
+              <Spot xPct={28} yPct={9} wPct={16}  hPct={6}  color={BRAND.amber}   delay={80}  label="② Tagger → P4-High" />
+              <Spot xPct={0} yPct={21} wPct={100} hPct={11} color={BRAND.border}  delay={50} />
+              <Spot xPct={0} yPct={21} wPct={28}  hPct={6}  color={BRAND.indigoBright} delay={100} label="① SBERT → Family & Friends (0.41)" />
+              <Spot xPct={0} yPct={32} wPct={100} hPct={11} color={BRAND.border}  delay={60} />
+            </>
+          )}
+
+          {/* ── Phase 2: highlight the SBERT label on Lazada email ── */}
+          {phase2 && !phase3 && (
+            <>
+              <Spot xPct={0}  yPct={9}  wPct={100} hPct={12} color={BRAND.indigo} delay={0} />
+              <Spot xPct={0}  yPct={9}  wPct={28}  hPct={6}  color={BRAND.indigo} delay={15} label="Orders (0.47) — highest cosine similarity" labelPos="bottom" />
+              <Spot xPct={58} yPct={9}  wPct={16}  hPct={6}  color={BRAND.indigoBright} delay={30} label="Language: Taglish" />
+            </>
+          )}
+
+          {/* ── Phase 3: highlight the priority badge (tagger output) ── */}
+          {phase3 && !phase4 && (
+            <>
+              <Spot xPct={0}  yPct={9}  wPct={100} hPct={12} color={BRAND.amber} delay={0} />
+              <Spot xPct={28} yPct={9}  wPct={16}  hPct={6}  color={BRAND.amber} delay={15} label="P4-High · +2 deadline detected" />
+              <Spot xPct={0}  yPct={21} wPct={100} hPct={11} color={BRAND.amber} delay={25} />
+              <Spot xPct={28} yPct={21} wPct={16}  hPct={6}  color={BRAND.amber} delay={40} label="P4-High · VIP sender" />
+            </>
+          )}
+
+          {/* ── Phase 4: show email detail screenshot instead ── */}
+          {phase4 && !phase5 && (
+            <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [580, 630], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+              <Img src={staticFile("email-detail.png")} style={{ width: "100%", display: "block" }} />
+              <Spot xPct={0}  yPct={42} wPct={72}  hPct={12} color={BRAND.teal}  delay={30}  label="Correct label → triggers Rocchio update" />
+              <Spot xPct={0}  yPct={18} wPct={80}  hPct={22} color={BRAND.amber} delay={50}  label="Why this priority: scoring breakdown" labelPos="top" />
+            </div>
+          )}
+
+          {/* ── Phase 5: all 3 annotated together ── */}
+          {phase5 && (
+            <div style={{ position: "absolute", inset: 0, opacity: p5prog }}>
+              {/* SBERT outputs */}
+              <Spot xPct={0}  yPct={9}  wPct={28}  hPct={6}  color={BRAND.indigo}      delay={0}  label="① Orders (0.47)" />
+              <Spot xPct={0}  yPct={21} wPct={30}  hPct={6}  color={BRAND.indigo}      delay={10} label="① Family & Friends (0.41)" />
+              {/* Tagger outputs */}
+              <Spot xPct={28} yPct={9}  wPct={16}  hPct={6}  color={BRAND.amber}       delay={20} label="② P4-High" />
+              <Spot xPct={28} yPct={21} wPct={16}  hPct={6}  color={BRAND.amber}       delay={25} label="② P4-High (VIP)" />
+              {/* Language detection */}
+              <Spot xPct={58} yPct={9}  wPct={16}  hPct={6}  color={BRAND.teal}        delay={30} label="Taglish detected" />
+              <Spot xPct={58} yPct={21} wPct={16}  hPct={6}  color={BRAND.teal}        delay={35} label="Filipino (TL)" />
+            </div>
+          )}
         </div>
 
-        {/* Phase 1: Priority inbox */}
-        {!phase2 && (
-          <ScreenPanel
-            src="priority-inbox.png"
-            title="Priority Inbox — P1–P5 ranked, multilingual (English · Filipino · Taglish)"
-            delay={30}
-            highlight={BRAND.indigo}
-            annotations={[
-              { x: 2, y: 110, w: 420, h: 32, color: BRAND.indigo, label: "P4-High tag", annotDelay: 80 },
-              { x: 2, y: 185, w: 180, h: 20, color: BRAND.amber, label: "Filipino body", annotDelay: 100 },
-              { x: 2, y: 320, w: 310, h: 25, color: BRAND.teal, label: "Taglish body", annotDelay: 120 },
-              { x: 230, y: 110, w: 150, h: 22, color: BRAND.rose, label: "Deadline detected", annotDelay: 140 },
-            ]}
-          />
-        )}
+        {/* ── SIDE PANEL ──────────────────────────────────────────────── */}
+        {panelOpen && (
+          <div
+            style={{
+              flex: 1,
+              opacity: panelProg,
+              transform: `translateX(${interpolate(panelProg, [0, 1], [40, 0])}px)`,
+              padding: "0 32px 32px 24px",
+              display: "flex",
+              flexDirection: "column",
+              gap: 16,
+              overflowY: "hidden",
+            }}
+          >
 
-        {/* Phase 2: Email detail + label studio side by side */}
-        {phase2 && !phase3 && (
-          <div style={{ display: "flex", gap: 20, flex: 1 }}>
-            <div style={{ flex: 1 }}>
-              <ScreenPanel
-                src="email-detail.png"
-                title="Email Detail — why this priority, label + confidence, correction"
-                delay={280}
-                highlight={BRAND.amber}
-                annotations={[
-                  { x: 2, y: 90, w: 320, h: 90, color: BRAND.amber, label: "Priority breakdown", annotDelay: 320 },
-                  { x: 2, y: 230, w: 260, h: 55, color: BRAND.teal, label: "\"Correct label\" feedback", annotDelay: 360 },
-                ]}
-              />
-            </div>
-            <div style={{ flex: 1 }}>
-              <ScreenPanel
-                src="label-studio.png"
-                title="Label Studio — classify any text, see category + language"
-                delay={300}
-                highlight={BRAND.teal}
-                annotations={[
-                  { x: 2, y: 170, w: 310, h: 40, color: BRAND.indigoBright, label: "Taglish input", annotDelay: 340 },
-                  { x: 2, y: 265, w: 250, h: 28, color: BRAND.teal, label: "Language: Taglish · 32 ms", annotDelay: 380 },
-                ]}
-              />
-            </div>
+            {/* ── SBERT panel ── */}
+            {phase2 && !phase3 && (
+              <>
+                <div style={{ background: `${BRAND.indigo}18`, border: `1px solid ${BRAND.indigo}44`, borderRadius: 10, padding: "14px 18px" }}>
+                  <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: BRAND.indigo, marginBottom: 10 }}>
+                    ① SBERT + Keyword Classifier
+                  </div>
+                  <div style={{ fontFamily: "monospace", fontSize: 12, color: BRAND.textMuted, marginBottom: 12, lineHeight: 1.5 }}>
+                    "Your parcel is out for delivery"
+                    <span style={{ color: BRAND.indigoBright }}> + keyword boost</span>
+                    <br />→ 384-dim embedding → cosine(emb, centroid)
+                  </div>
+                  <div>
+                    <SimBar label="Orders"       score={0.47} color={BRAND.indigo}      delay={30} active />
+                    <SimBar label="Promotions"   score={0.22} color={BRAND.indigoBright} delay={45} />
+                    <SimBar label="Finance"      score={0.15} color={BRAND.amber}        delay={60} />
+                    <SimBar label="Alerts"       score={0.11} color={BRAND.rose}         delay={75} />
+                    <SimBar label="Work Tasks"   score={0.07} color={BRAND.teal}         delay={90} />
+                  </div>
+                </div>
+                <div style={{ background: BRAND.bgCard, border: `1px solid ${BRAND.border}`, borderRadius: 10, padding: "12px 16px", opacity: sp(frame, fps, 240) }}>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: BRAND.text, lineHeight: 1.6 }}>
+                    <strong style={{ color: BRAND.indigo }}>model:</strong> paraphrase-multilingual-MiniLM-L12-v2
+                    <br />
+                    <strong style={{ color: BRAND.indigo }}>dim:</strong> 384 · threshold: 0.35 · keyword weight: 0.30
+                    <br />
+                    <strong style={{ color: BRAND.indigo }}>result:</strong> Label = <strong>Orders</strong>, confidence = <strong>0.47</strong>
+                  </div>
+                </div>
+                <div style={{ background: `${BRAND.indigoBright}11`, border: `1px solid ${BRAND.indigoBright}33`, borderRadius: 8, padding: "10px 14px", opacity: sp(frame, fps, 300) }}>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: BRAND.indigoBright }}>
+                    Language auto-detected: <strong>Taglish (mixed EN+TL)</strong>
+                    <br />Same model — 50+ languages, no separate TL model needed
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* ── Bi-LSTM-CRF panel ── */}
+            {phase3 && !phase4 && (
+              <>
+                <div style={{ background: `${BRAND.amber}18`, border: `1px solid ${BRAND.amber}44`, borderRadius: 10, padding: "14px 18px" }}>
+                  <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: BRAND.amber, marginBottom: 10 }}>
+                    ② Bi-LSTM-CRF Entity Tagger (v6)
+                  </div>
+                  <div style={{ fontFamily: "monospace", fontSize: 12, color: BRAND.textMuted, marginBottom: 12 }}>
+                    input: "Your parcel is out for delivery today"
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+                    <BioChip token="Your"      tag="O"      delay={20} />
+                    <BioChip token="parcel"    tag="O"      delay={30} />
+                    <BioChip token="is"        tag="O"      delay={40} />
+                    <BioChip token="out"       tag="O"      delay={50} />
+                    <BioChip token="for"       tag="O"      delay={60} />
+                    <BioChip token="delivery"  tag="O"      delay={70} />
+                    <BioChip token="today"     tag="B-DATE" delay={80} />
+                  </div>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: BRAND.textMuted }}>
+                    DATE span detected: <strong style={{ color: BRAND.amber }}>"today"</strong> → deadline urgency
+                  </div>
+                </div>
+                <div style={{ background: BRAND.bgCard, border: `1px solid ${BRAND.border}`, borderRadius: 10, padding: "12px 16px", opacity: sp(frame, fps, 440) }}>
+                  <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 11, color: BRAND.textDim, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>Priority scoring</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                    {[
+                      { label: "Category base priority (Orders)", val: "+2", color: BRAND.indigo },
+                      { label: "Deadline detected (+DATE span)",  val: "+2", color: BRAND.amber },
+                      { label: "Sender role (no role assigned)",  val: "+0", color: BRAND.textDim },
+                      { label: "VIP flag",                        val: "+0", color: BRAND.textDim },
+                    ].map((r, i) => (
+                      <div key={i} style={{ display: "flex", justifyContent: "space-between", fontFamily: "system-ui, sans-serif", fontSize: 12, opacity: sp(frame, fps, 460 + i * 20) }}>
+                        <span style={{ color: BRAND.textMuted }}>{r.label}</span>
+                        <span style={{ color: r.color, fontWeight: 700 }}>{r.val}</span>
+                      </div>
+                    ))}
+                    <div style={{ borderTop: `1px solid ${BRAND.border}`, marginTop: 4, paddingTop: 6, display: "flex", justifyContent: "space-between", fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 700, opacity: sp(frame, fps, 540) }}>
+                      <span style={{ color: BRAND.text }}>Final priority</span>
+                      <span style={{ color: BRAND.amber }}>P4 — High</span>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* ── Rocchio panel ── */}
+            {phase4 && !phase5 && (
+              <>
+                <div style={{ background: `${BRAND.teal}18`, border: `1px solid ${BRAND.teal}44`, borderRadius: 10, padding: "14px 18px" }}>
+                  <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: BRAND.teal, marginBottom: 10 }}>
+                    ③ Rocchio Feedback (adaptive centroids)
+                  </div>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: BRAND.textMuted, marginBottom: 14, lineHeight: 1.6 }}>
+                    User clicks <strong style={{ color: BRAND.teal }}>"Correct label"</strong> on any email.
+                    No retraining — centroid shifts instantly in O(d) time.
+                  </div>
+                  <div style={{ background: BRAND.bgPanel, borderRadius: 8, padding: "10px 14px", marginBottom: 10 }}>
+                    <div style={{ fontFamily: "monospace", fontSize: 13, color: BRAND.indigoBright, lineHeight: 2 }}>
+                      <span style={{ color: BRAND.textDim }}>positive:</span>  c_correct   = normalize(c + <strong style={{ color: BRAND.green }}>α</strong>·e)
+                      <br />
+                      <span style={{ color: BRAND.textDim }}>negative:</span>  c_incorrect = normalize(c − <strong style={{ color: BRAND.rose }}>β</strong>·e)
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 24, fontFamily: "system-ui, sans-serif", fontSize: 13 }}>
+                    <div><span style={{ color: BRAND.textDim }}>α = </span><strong style={{ color: BRAND.green }}>0.20</strong></div>
+                    <div><span style={{ color: BRAND.textDim }}>β = </span><strong style={{ color: BRAND.rose }}>0.15</strong></div>
+                    <div><span style={{ color: BRAND.textDim }}>d = </span><strong style={{ color: BRAND.indigoBright }}>384</strong></div>
+                    <div><span style={{ color: BRAND.textDim }}>γ = </span><strong style={{ color: BRAND.textDim }}>none</strong></div>
+                  </div>
+                </div>
+                <div style={{ background: BRAND.bgCard, border: `1px solid ${BRAND.border}`, borderRadius: 10, padding: "12px 16px", opacity: sp(frame, fps, 630) }}>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: BRAND.text, lineHeight: 1.6 }}>
+                    <strong style={{ color: BRAND.teal }}>Effect:</strong> Every correction nudges the category centroid toward the corrected email's embedding. Next similar email is classified correctly — without touching the SBERT model.
+                  </div>
+                </div>
+                <div style={{ background: `${BRAND.green}11`, border: `1px solid ${BRAND.green}33`, borderRadius: 8, padding: "10px 14px", opacity: sp(frame, fps, 680) }}>
+                  <div style={{ fontFamily: "monospace", fontSize: 11, color: BRAND.green }}>
+                    complexity: O(d) per correction · d=384 · no GPU required
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         )}
-
-        {/* Phase 3: Contacts */}
-        {phase3 && (
-          <ScreenPanel
-            src="contacts.png"
-            title="Contacts — sender roles feed into priority scoring (Director +2, Manager +1, VIP → P4+)"
-            delay={550}
-            highlight={BRAND.green}
-            annotations={[
-              { x: 320, y: 30, w: 220, h: 25, color: BRAND.indigo, label: "Role: Manager +1", annotDelay: 590 },
-              { x: 320, y: 185, w: 220, h: 25, color: BRAND.green, label: "VIP → raised to P4", annotDelay: 610 },
-              { x: 320, y: 130, w: 220, h: 25, color: BRAND.amber, label: "Director/Executive +2", annotDelay: 630 },
-            ]}
-          />
-        )}
       </div>
+
+      {/* ── Phase 1 footer: algo badge strip ─────────────────────────────── */}
+      {!phase2 && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: 24,
+            left: 48,
+            right: 48,
+            display: "flex",
+            gap: 16,
+          }}
+        >
+          <AlgoBadge n="1" label="SBERT + Keyword Classifier" color={BRAND.indigo}      delay={80} />
+          <AlgoBadge n="2" label="Bi-LSTM-CRF Tagger"         color={BRAND.amber}       delay={100} />
+          <AlgoBadge n="3" label="Rocchio Feedback"            color={BRAND.teal}        delay={120} />
+        </div>
+      )}
+
+      {/* ── Phase 5 footer: summary ───────────────────────────────────────── */}
+      {phase5 && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: 20,
+            left: 48,
+            right: 48,
+            opacity: p5prog,
+            display: "flex",
+            gap: 16,
+            justifyContent: "center",
+          }}
+        >
+          {[
+            { label: "77% accuracy",           color: BRAND.indigo },
+            { label: "3 languages",             color: BRAND.teal },
+            { label: "O(d) feedback updates",   color: BRAND.amber },
+            { label: "real Taglish emails",      color: BRAND.indigoBright },
+          ].map((s) => (
+            <div
+              key={s.label}
+              style={{
+                background: `${s.color}18`,
+                border: `1px solid ${s.color}44`,
+                borderRadius: 6,
+                padding: "6px 16px",
+                fontFamily: "system-ui, sans-serif",
+                fontSize: 13,
+                fontWeight: 600,
+                color: s.color,
+              }}
+            >
+              {s.label}
+            </div>
+          ))}
+        </div>
+      )}
     </AbsoluteFill>
   );
 };

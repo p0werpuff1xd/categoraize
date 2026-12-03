@@ -1,4 +1,4 @@
-import type React from "react";
+import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, } from "remotion";
 import { BRAND, DEMO_EMAILS, CATEGORY_META } from "../constants";
 

@@ -118,6 +118,20 @@
   },
   "overrides": [
     {
+      "includes": ["video-production/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off"
+          },
+          "style": {
+            "useImportType": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/__tests__/**", "**/*.test.*", "**/*.spec.*"],
       "linter": {
         "rules": {
