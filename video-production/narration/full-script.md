@@ -68,7 +68,7 @@ a point in space — and that point is compared to the centroid of each category
 
 Watch the bars: each one is the cosine similarity between this email
 and that category's learned center.
-The highest score wins. Here — 'Orders' scores 0.47, so the email is classified there."
+The highest score wins. Here — 'Work Tasks' scores 0.52, so the email is classified there."
 
 > 1:50 — BIO tag chips animating
 "Step two: the Bi-LSTM-CRF tagger.
@@ -113,12 +113,12 @@ and the final priority score — all computed in one pipeline pass."
 
 > 3:30 — SBERT score section animates
 "First the category: SBERT compares the email's embedding to each of your category centroids.
-The winning category here is 'work_tasks' — highest cosine similarity.
-The runner-up is 'meetings', just 0.08 lower — so the system is fairly confident."
+The winning category here is 'work_tasks' — scoring 0.52.
+The runner-up is 'meetings' at 0.24 — a clear margin, so the system is confident."
 
 > 3:50 — BIO tagger section animates
-"Then deadline detection: the Bi-LSTM-CRF found 'submit by Friday' —
-B-DATE on 'Friday', I-DATE extending to the end of the phrase.
+"Then deadline detection: the Bi-LSTM-CRF found 'review by next week' —
+B-DATE on 'next', I-DATE on 'week'.
 That detection adds two points to the priority score.
 Without it, this email would be P3. With it — P1."
 
