@@ -15,7 +15,7 @@ const SCREEN_DUR = 450;
 
 const SCREENS = [
   {
-    file: "priority-inbox.png",
+    file: "screenshots/ss-priority-inbox.jpg",
     label: "Priority Inbox",
     eyebrow: "System Tour  ·  1 / 4",
     callout: "Emails ranked P1–P5 by SBERT category, Bi-LSTM-CRF deadline detection, and Rocchio-adapted centroids.",
@@ -24,7 +24,7 @@ const SCREENS = [
     txTo: -20, tyTo: -10,
   },
   {
-    file: "email-detail.png",
+    file: "screenshots/ss-email-detail.jpg",
     label: "Email Detail",
     eyebrow: "System Tour  ·  2 / 4",
     callout: "Full priority breakdown: category base + deadline +2 + sender role. Click 'Correct label' for Rocchio update.",
@@ -33,7 +33,7 @@ const SCREENS = [
     txTo: 15, tyTo: 12,
   },
   {
-    file: "contacts.png",
+    file: "screenshots/ss-contacts.jpg",
     label: "Contacts & Roles",
     eyebrow: "System Tour  ·  3 / 4",
     callout: "Assign Professor, Classmate, Admin sender roles and VIP flags. These feed directly into the priority score.",
@@ -42,7 +42,7 @@ const SCREENS = [
     txTo: -12, tyTo: 0,
   },
   {
-    file: "label-studio.png",
+    file: "screenshots/ss-label-studio.jpg",
     label: "Classifier Tester",
     eyebrow: "System Tour  ·  4 / 4",
     callout: "Live SBERT scoring — type any email text and see categories, detected language, similarity scores, and latency.",

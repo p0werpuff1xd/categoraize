@@ -216,7 +216,7 @@ export const NLPPipeline: React.FC = () => {
           <div style={{ display: "flex", gap: 28, flex: 1 }}>
             <div style={{ flex: 1.1, opacity: spf(frame, fps, P1 + 20) }}>
               <KenBurnsImg
-                src="priority-inbox.png"
+                src="screenshots/ss-priority-inbox.jpg"
                 startFrame={P1}
                 endFrame={P2 - 1}
                 fromScale={1.0} toScale={1.1}
@@ -514,7 +514,7 @@ export const NLPPipeline: React.FC = () => {
           <div style={{ display: "flex", gap: 28, flex: 1 }}>
             <div style={{ flex: 1.1, opacity: spf(frame, fps, P4 + 10) }}>
               <KenBurnsImg
-                src="email-detail.png"
+                src="screenshots/ss-email-detail.jpg"
                 startFrame={P4}
                 endFrame={2699}
                 fromScale={1.0} toScale={1.08}

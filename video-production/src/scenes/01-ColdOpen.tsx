@@ -124,7 +124,7 @@ export const ColdOpen: React.FC = () => {
     <AbsoluteFill style={{ background: BRAND.bg }}>
       {/* Real priority inbox — glimpse of the live system before brand reveal */}
       <div style={{ position: "absolute", inset: 0, opacity: inboxRevealProg * inboxFadeOut }}>
-        <Img src={staticFile("priority-inbox.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }} />
+        <Img src={staticFile("screenshots/ss-priority-inbox.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }} />
         <div style={{ position: "absolute", inset: 0, background: "rgba(13,14,20,0.55)" }} />
       </div>
 

@@ -209,7 +209,7 @@ export const FinalShowcaseScene: React.FC = () => {
         {/* Inbox screenshot column */}
         <div style={{ width: `${inboxWidthPct}%`, position: "relative", overflow: "hidden", transition: "none" }}>
           <Img
-            src={staticFile("priority-inbox.png")}
+            src={staticFile("screenshots/ss-priority-inbox.jpg")}
             style={{ width: "100%", display: "block" }}
           />
 
@@ -247,7 +247,7 @@ export const FinalShowcaseScene: React.FC = () => {
           {/* ── Phase 4: show email detail screenshot instead ── */}
           {phase4 && !phase5 && (
             <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [1800, 1870], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
-              <Img src={staticFile("email-detail.png")} style={{ width: "100%", display: "block" }} />
+              <Img src={staticFile("screenshots/ss-email-detail.jpg")} style={{ width: "100%", display: "block" }} />
               <Spot xPct={0}  yPct={42} wPct={72}  hPct={12} color={BRAND.teal}  delay={1830}  label="Correct label → triggers Rocchio update" />
               <Spot xPct={0}  yPct={18} wPct={80}  hPct={22} color={BRAND.amber} delay={1850}  label="Why this priority: scoring breakdown" labelPos="top" />
             </div>

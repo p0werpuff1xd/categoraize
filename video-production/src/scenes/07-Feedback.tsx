@@ -111,7 +111,7 @@ export const FeedbackScene: React.FC = () => {
               Live App — Email Detail · "Correct label" triggers Rocchio update
             </div>
             <div style={{ position: "relative" }}>
-              <Img src={staticFile("email-detail.png")} style={{ width: "100%", display: "block" }} />
+              <Img src={staticFile("screenshots/ss-email-detail.jpg")} style={{ width: "100%", display: "block" }} />
               {/* Annotation over the feedback buttons */}
               {frame > 60 && (
                 <div

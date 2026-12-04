@@ -150,7 +150,7 @@ export const MultilingualScene: React.FC = () => {
           <div style={{ display: "flex", gap: 28, flex: 1 }}>
             <div style={{ flex: 1.3, opacity: spf(frame, fps, 20) }}>
               <KenBurnsImg
-                src="label-studio.png"
+                src="screenshots/ss-label-studio.jpg"
                 startFrame={0}
                 endFrame={PHASE2_START - 1}
                 fromScale={1.0} toScale={1.1}
@@ -251,7 +251,7 @@ export const MultilingualScene: React.FC = () => {
             <div style={{ flex: 1.3, opacity: spf(frame, fps, PHASE2_START + 10) }}>
               <div style={{ position: "relative", width: "100%", height: "100%" }}>
                 <KenBurnsImg
-                  src="email-detail.png"
+                  src="screenshots/ss-email-detail.jpg"
                   startFrame={PHASE2_START}
                   endFrame={2099}
                   fromScale={1.05} toScale={1.0}
