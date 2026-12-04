@@ -29,7 +29,7 @@ do
   fi
 
   if [ "$remote_oid" = "$zero_oid" ]; then
-    merge_base=$(git merge-base "$local_oid" "$remote_default_ref" 2>/dev/null)
+    merge_base=$(git merge-base "$local_oid" "$remote_default_ref" 2>/dev/null) || true
 
     if [ -n "$merge_base" ]; then
       log_opts="$merge_base..$local_oid"
@@ -40,7 +40,7 @@ do
     log_opts="$remote_oid..$local_oid"
   fi
 
-  commit_count=$(git rev-list --count "$log_opts" 2>/dev/null)
+  commit_count=$(git rev-list --count "$log_opts" 2>/dev/null) || true
   if [ -z "$commit_count" ] || [ "$commit_count" = "0" ]; then
     continue
   fi
