@@ -1,0 +1,6 @@
+# Default: auto-detect line endings
+* text=auto
+
+# Shell scripts must always use LF (Windows sh/bash breaks on CRLF)
+.husky/* text eol=lf
+*.sh text eol=lf
