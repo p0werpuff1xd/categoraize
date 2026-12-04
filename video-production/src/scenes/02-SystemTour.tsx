@@ -18,7 +18,7 @@ const SCREENS = [
     file: "screenshots/ss-priority-inbox.jpg",
     label: "Priority Inbox",
     eyebrow: "System Tour  ·  1 / 4",
-    callout: "Emails ranked P1–P5 by SBERT category, Bi-LSTM-CRF deadline detection, and Rocchio-adapted centroids.",
+    callout: "Emails ranked P5 (Critical) – P1 (Minimal) by SBERT category, Bi-LSTM-CRF deadline detection, and Rocchio-adapted centroids.",
     color: BRAND.indigo,
     scaleFrom: 1.0, scaleTo: 1.1,
     txTo: -20, tyTo: -10,
