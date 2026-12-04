@@ -15,7 +15,7 @@ const SCREEN_DUR = 450;
 
 const SCREENS = [
   {
-    file: "screenshots/ss-priority-inbox.jpg",
+    file: "priority-inbox.png",
     label: "Priority Inbox",
     eyebrow: "System Tour  ·  1 / 4",
     callout: "Emails ranked P5 (Critical) – P1 (Minimal) by SBERT category, Bi-LSTM-CRF deadline detection, and Rocchio-adapted centroids.",
@@ -24,7 +24,7 @@ const SCREENS = [
     txTo: -20, tyTo: -10,
   },
   {
-    file: "screenshots/ss-email-detail.jpg",
+    file: "email-detail.png",
     label: "Email Detail",
     eyebrow: "System Tour  ·  2 / 4",
     callout: "Full priority breakdown: category base + deadline +2 + sender role. Click 'Correct label' for Rocchio update.",
@@ -33,19 +33,19 @@ const SCREENS = [
     txTo: 15, tyTo: 12,
   },
   {
-    file: "screenshots/ss-contacts.jpg",
+    file: "contacts.png",
     label: "Contacts & Roles",
     eyebrow: "System Tour  ·  3 / 4",
-    callout: "Assign Professor, Classmate, Admin sender roles and VIP flags. These feed directly into the priority score.",
+    callout: "Set sender roles — Director/Executive (+2), Manager (+1) — and mark VIPs. Priority boosts apply automatically to every email from that sender.",
     color: BRAND.teal,
     scaleFrom: 1.0, scaleTo: 1.08,
     txTo: -12, tyTo: 0,
   },
   {
-    file: "screenshots/ss-label-studio.jpg",
-    label: "Classifier Tester",
+    file: "label-studio.png",
+    label: "Label Studio",
     eyebrow: "System Tour  ·  4 / 4",
-    callout: "Live SBERT scoring — type any email text and see categories, detected language, similarity scores, and latency.",
+    callout: "Define categories and teach each one with examples. The Sandbox classifies any email live — shows category, language, similarity score, and latency.",
     color: BRAND.indigoBright,
     scaleFrom: 1.04, scaleTo: 1.12,
     txTo: 10, tyTo: -8,
