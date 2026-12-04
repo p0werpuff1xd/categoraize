@@ -257,14 +257,14 @@ export const FinalShowcaseScene: React.FC = () => {
           {phase5 && (
             <div style={{ position: "absolute", inset: 0, opacity: p5prog }}>
               {/* SBERT outputs */}
-              <Spot xPct={0}  yPct={9}  wPct={28}  hPct={6}  color={BRAND.indigo}      delay={0}  label="① Orders (0.47)" />
-              <Spot xPct={0}  yPct={21} wPct={30}  hPct={6}  color={BRAND.indigo}      delay={10} label="① Family & Friends (0.41)" />
+              <Spot xPct={0}  yPct={9}  wPct={28}  hPct={6}  color={BRAND.indigo}      delay={2400} label="① Orders (0.47)" />
+              <Spot xPct={0}  yPct={21} wPct={30}  hPct={6}  color={BRAND.indigo}      delay={2415} label="① Family & Friends (0.41)" />
               {/* Tagger outputs */}
-              <Spot xPct={28} yPct={9}  wPct={16}  hPct={6}  color={BRAND.amber}       delay={20} label="② P4-High" />
-              <Spot xPct={28} yPct={21} wPct={16}  hPct={6}  color={BRAND.amber}       delay={25} label="② P4-High (VIP)" />
+              <Spot xPct={28} yPct={9}  wPct={16}  hPct={6}  color={BRAND.amber}       delay={2430} label="② P4-High" />
+              <Spot xPct={28} yPct={21} wPct={16}  hPct={6}  color={BRAND.amber}       delay={2435} label="② P4-High (VIP)" />
               {/* Language detection */}
-              <Spot xPct={58} yPct={9}  wPct={16}  hPct={6}  color={BRAND.teal}        delay={30} label="Taglish detected" />
-              <Spot xPct={58} yPct={21} wPct={16}  hPct={6}  color={BRAND.teal}        delay={35} label="Filipino (TL)" />
+              <Spot xPct={58} yPct={9}  wPct={16}  hPct={6}  color={BRAND.teal}        delay={2440} label="Taglish detected" />
+              <Spot xPct={58} yPct={21} wPct={16}  hPct={6}  color={BRAND.teal}        delay={2445} label="Filipino (TL)" />
             </div>
           )}
         </div>
@@ -297,14 +297,14 @@ export const FinalShowcaseScene: React.FC = () => {
                     <br />→ 384-dim embedding → cosine(emb, centroid)
                   </div>
                   <div>
-                    <SimBar label="Orders"       score={0.47} color={BRAND.indigo}      delay={30} active />
-                    <SimBar label="Promotions"   score={0.22} color={BRAND.indigoBright} delay={45} />
-                    <SimBar label="Finance"      score={0.15} color={BRAND.amber}        delay={60} />
-                    <SimBar label="Alerts"       score={0.11} color={BRAND.rose}         delay={75} />
-                    <SimBar label="Work Tasks"   score={0.07} color={BRAND.teal}         delay={90} />
+                    <SimBar label="Orders"       score={0.47} color={BRAND.indigo}      delay={630} active />
+                    <SimBar label="Promotions"   score={0.22} color={BRAND.indigoBright} delay={645} />
+                    <SimBar label="Finance"      score={0.15} color={BRAND.amber}        delay={660} />
+                    <SimBar label="Alerts"       score={0.11} color={BRAND.rose}         delay={675} />
+                    <SimBar label="Work Tasks"   score={0.07} color={BRAND.teal}         delay={690} />
                   </div>
                 </div>
-                <div style={{ background: BRAND.bgCard, border: `1px solid ${BRAND.border}`, borderRadius: 10, padding: "12px 16px", opacity: sp(frame, fps, 240) }}>
+                <div style={{ background: BRAND.bgCard, border: `1px solid ${BRAND.border}`, borderRadius: 10, padding: "12px 16px", opacity: sp(frame, fps, 820) }}>
                   <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: BRAND.text, lineHeight: 1.6 }}>
                     <strong style={{ color: BRAND.indigo }}>model:</strong> paraphrase-multilingual-MiniLM-L12-v2
                     <br />
@@ -313,7 +313,7 @@ export const FinalShowcaseScene: React.FC = () => {
                     <strong style={{ color: BRAND.indigo }}>result:</strong> Label = <strong>Orders</strong>, confidence = <strong>0.47</strong>
                   </div>
                 </div>
-                <div style={{ background: `${BRAND.indigoBright}11`, border: `1px solid ${BRAND.indigoBright}33`, borderRadius: 8, padding: "10px 14px", opacity: sp(frame, fps, 300) }}>
+                <div style={{ background: `${BRAND.indigoBright}11`, border: `1px solid ${BRAND.indigoBright}33`, borderRadius: 8, padding: "10px 14px", opacity: sp(frame, fps, 900) }}>
                   <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: BRAND.indigoBright }}>
                     Language auto-detected: <strong>Taglish (mixed EN+TL)</strong>
                     <br />Same model — 50+ languages, no separate TL model needed
