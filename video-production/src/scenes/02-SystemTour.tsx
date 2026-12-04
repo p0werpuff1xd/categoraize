@@ -10,150 +10,251 @@ import {
 } from "remotion";
 import { BRAND } from "../constants";
 
-const screens = [
-  {
-    file: "contacts.png",
-    label: "Contacts & Roles",
-    desc: "Assign sender roles (Classmate, Professor, Admin) and VIP flags — feeds the priority score",
-    color: BRAND.teal,
-    start: 0,
-  },
+// 1800 frames total — 4 screens × 450 frames (15 s each)
+const SCREEN_DUR = 450;
+
+const SCREENS = [
   {
     file: "priority-inbox.png",
     label: "Priority Inbox",
-    desc: "Emails ranked P1–P5 by NLP-computed priority. Category tags + deadline alerts visible at a glance",
+    eyebrow: "System Tour  ·  1 / 4",
+    callout: "Emails ranked P1–P5 by SBERT category, Bi-LSTM-CRF deadline detection, and Rocchio-adapted centroids.",
     color: BRAND.indigo,
-    start: 210,
+    scaleFrom: 1.0, scaleTo: 1.1,
+    txTo: -20, tyTo: -10,
   },
   {
     file: "email-detail.png",
     label: "Email Detail",
-    desc: "Full priority breakdown: Category base + Deadline +2 + Sender role. One-click label correction",
+    eyebrow: "System Tour  ·  2 / 4",
+    callout: "Full priority breakdown: category base + deadline +2 + sender role. Click 'Correct label' for Rocchio update.",
     color: BRAND.amber,
-    start: 450,
+    scaleFrom: 1.08, scaleTo: 1.0,
+    txTo: 15, tyTo: 12,
+  },
+  {
+    file: "contacts.png",
+    label: "Contacts & Roles",
+    eyebrow: "System Tour  ·  3 / 4",
+    callout: "Assign Professor, Classmate, Admin sender roles and VIP flags. These feed directly into the priority score.",
+    color: BRAND.teal,
+    scaleFrom: 1.0, scaleTo: 1.08,
+    txTo: -12, tyTo: 0,
   },
   {
     file: "label-studio.png",
     label: "Classifier Tester",
-    desc: "Type any email text and see SBERT classify it in real-time — scores, language, latency all shown",
+    eyebrow: "System Tour  ·  4 / 4",
+    callout: "Live SBERT scoring — type any email text and see categories, detected language, similarity scores, and latency.",
     color: BRAND.indigoBright,
-    start: 660,
+    scaleFrom: 1.04, scaleTo: 1.12,
+    txTo: 10, tyTo: -8,
   },
-];
+] as const;
 
-export const SystemTourScene: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+type ScreenDef = (typeof SCREENS)[number];
 
-  const activeIdx = screens.reduce((acc, s, i) => (frame >= s.start ? i : acc), 0);
-  const active = screens[activeIdx];
+const spf = (frame: number, fps: number, delay = 0, cfg = { damping: 20, stiffness: 55 }) =>
+  spring({ frame: Math.max(0, frame - delay), fps, config: cfg });
 
-  const sp = (delay: number) =>
-    spring({ frame: Math.max(0, frame - delay), fps, config: { damping: 20, stiffness: 55 } });
+const ScreenView: React.FC<{
+  screen: ScreenDef;
+  screenIdx: number;
+  localFrame: number;
+  fps: number;
+}> = ({ screen, screenIdx, localFrame, fps }) => {
+  const enterP = spf(localFrame, fps, 0, { damping: 18, stiffness: 60 });
+
+  // Ken Burns
+  const kbProg = Math.min(1, localFrame / SCREEN_DUR);
+  const scale = interpolate(kbProg, [0, 1], [screen.scaleFrom, screen.scaleTo]);
+  const tx = interpolate(kbProg, [0, 1], [0, screen.txTo]);
+  const ty = interpolate(kbProg, [0, 1], [0, screen.tyTo]);
+
+  // Scan line sweep (first 60 frames of each screen)
+  const scanProg = Math.min(1, Math.max(0, localFrame / 60));
+  const scanY = interpolate(scanProg, [0, 1], [0, 102]);
+  const scanOp = interpolate(scanProg, [0, 0.04, 0.85, 1.0], [0, 1, 1, 0]);
+
+  // Pulsing glow (sin wave)
+  const glow = 0.5 + 0.5 * Math.sin(localFrame * 0.07);
+  const borderHex = Math.round(44 + 44 * glow).toString(16).padStart(2, "0");
+  const shadowPx = Math.round(16 + 24 * glow);
+
+  // Typewriter for callout (starts at localFrame 25, 1 char per 2.2 frames)
+  const twStart = 25;
+  const charsVisible = Math.min(
+    screen.callout.length,
+    Math.floor(Math.max(0, localFrame - twStart) / 2.2),
+  );
+  const twText = screen.callout.slice(0, charsVisible);
+  const twCursor = charsVisible < screen.callout.length && localFrame > twStart;
 
   return (
-    <AbsoluteFill style={{ background: BRAND.bg }}>
+    <AbsoluteFill style={{ background: BRAND.bg, opacity: interpolate(enterP, [0, 0.6, 1], [0, 0.9, 1]) }}>
+
+      {/* Eyebrow */}
       <div
         style={{
-          position: "absolute",
-          top: 36,
-          left: 60,
+          position: "absolute", top: 28, left: 60,
           fontFamily: "system-ui, sans-serif",
-          fontSize: 13,
-          fontWeight: 700,
-          letterSpacing: "0.1em",
-          textTransform: "uppercase",
-          color: BRAND.textDim,
-          opacity: sp(0),
+          fontSize: 12, fontWeight: 700,
+          letterSpacing: "0.14em", textTransform: "uppercase",
+          color: screen.color,
+          opacity: spf(localFrame, fps, 8),
         }}
       >
-        System Tour — CategorAIze Live Application
+        CategorAIze — {screen.eyebrow}
       </div>
 
+      {/* Title */}
+      <div
+        style={{
+          position: "absolute", top: 54, left: 60,
+          fontFamily: "'Space Grotesk', system-ui, sans-serif",
+          fontSize: 28, fontWeight: 800, color: BRAND.text,
+          letterSpacing: "-0.02em",
+          opacity: spf(localFrame, fps, 12),
+          transform: `translateY(${interpolate(spf(localFrame, fps, 12), [0, 1], [14, 0])}px)`,
+        }}
+      >
+        {screen.label}
+      </div>
+
+      {/* Main screenshot container */}
       <div
         style={{
           position: "absolute",
-          left: 60,
-          right: 60,
-          top: 90,
-          bottom: 160,
-          borderRadius: 14,
-          overflow: "hidden",
-          border: `2px solid ${active.color}55`,
-          boxShadow: `0 0 60px ${active.color}22`,
+          left: 60, right: 60,
+          top: 100, bottom: 155,
+          borderRadius: 14, overflow: "hidden",
+          border: `2px solid ${screen.color}${borderHex}`,
+          boxShadow: `0 0 ${shadowPx}px ${screen.color}33, inset 0 0 60px ${screen.color}08`,
+          opacity: spf(localFrame, fps, 4, { damping: 22, stiffness: 50 }),
         }}
       >
-        {screens.map((s, i) => {
-          const show = i === activeIdx;
-          const enterProg = show ? sp(s.start + 10) : 0;
-          return (
-            <div
-              key={s.file}
+        {/* Ken Burns image */}
+        <Img
+          src={staticFile(screen.file)}
+          style={{
+            position: "absolute",
+            left: 0, top: 0,
+            width: "100%", height: "100%",
+            objectFit: "cover",
+            objectPosition: "top center",
+            display: "block",
+            transform: `scale(${scale}) translate(${tx}px, ${ty}px)`,
+            transformOrigin: "center top",
+          }}
+        />
+
+        {/* Subtle dark overlay */}
+        <div style={{ position: "absolute", inset: 0, background: "rgba(13,14,20,0.07)", pointerEvents: "none" }} />
+
+        {/* Scan line sweep */}
+        <div
+          style={{
+            position: "absolute", left: 0, right: 0,
+            top: `${scanY}%`, height: 3, zIndex: 2,
+            background: `linear-gradient(90deg, transparent 0%, ${screen.color}cc 25%, #ffffff99 50%, ${screen.color}cc 75%, transparent 100%)`,
+            opacity: scanOp, pointerEvents: "none",
+          }}
+        />
+
+        {/* Top label bar */}
+        <div
+          style={{
+            position: "absolute", zIndex: 3, top: 0, left: 0, right: 0,
+            background: `${BRAND.bgPanel}f4`, padding: "7px 16px",
+            display: "flex", alignItems: "center", gap: 8,
+            borderBottom: `1px solid ${screen.color}44`,
+          }}
+        >
+          <div
+            style={{
+              width: 7, height: 7, borderRadius: "50%",
+              background: screen.color,
+              boxShadow: `0 0 6px ${screen.color}`,
+            }}
+          />
+          <span
+            style={{
+              fontFamily: "system-ui, sans-serif", fontSize: 11, fontWeight: 700,
+              color: screen.color, letterSpacing: "0.08em", textTransform: "uppercase",
+            }}
+          >
+            Live Application — {screen.label}
+          </span>
+        </div>
+      </div>
+
+      {/* Bottom callout card */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 36, left: 60, right: 60,
+          display: "flex", alignItems: "center", gap: 20,
+          opacity: spf(localFrame, fps, 16),
+          transform: `translateY(${interpolate(spf(localFrame, fps, 16), [0, 1], [20, 0])}px)`,
+        }}
+      >
+        <div
+          style={{
+            flex: 1,
+            background: `${screen.color}10`,
+            border: `1px solid ${screen.color}30`,
+            borderRadius: 10, padding: "12px 20px",
+            fontFamily: "system-ui, sans-serif",
+            fontSize: 16, lineHeight: 1.5, color: BRAND.text,
+            minHeight: 52,
+          }}
+        >
+          {twText}
+          {twCursor && (
+            <span
               style={{
-                position: "absolute",
-                inset: 0,
-                opacity: show ? interpolate(enterProg, [0, 1], [0, 1]) : 0,
+                opacity: Math.floor(localFrame / 6) % 2 === 0 ? 1 : 0,
+                color: screen.color,
               }}
             >
-              <Img
-                src={staticFile(s.file)}
-                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
-              />
-              <div style={{ position: "absolute", inset: 0, background: "rgba(13,14,20,0.08)" }} />
-            </div>
-          );
-        })}
-      </div>
+              |
+            </span>
+          )}
+        </div>
 
-      <div
-        style={{
-          position: "absolute",
-          bottom: 36,
-          left: 60,
-          right: 60,
-          display: "flex",
-          alignItems: "center",
-          gap: 20,
-        }}
-      >
-        <div
-          style={{
-            background: `${active.color}22`,
-            border: `1px solid ${active.color}44`,
-            borderRadius: 10,
-            padding: "10px 20px",
-            flex: "0 0 auto",
-          }}
-        >
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 700, color: active.color }}>
-            {active.label}
-          </div>
-        </div>
-        <div
-          style={{
-            fontFamily: "system-ui, sans-serif",
-            fontSize: 15,
-            color: BRAND.textMuted,
-            lineHeight: 1.5,
-            flex: 1,
-          }}
-        >
-          {active.desc}
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          {screens.map((s, i) => (
+        {/* Step dots */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
+          {SCREENS.map((_, i) => (
             <div
-              key={s.file}
+              key={i}
               style={{
-                width: 8,
-                height: 8,
+                width: i === screenIdx ? 11 : 6,
+                height: i === screenIdx ? 11 : 6,
                 borderRadius: "50%",
-                background: i === activeIdx ? active.color : BRAND.border,
+                background: i === screenIdx ? screen.color : BRAND.border,
+                boxShadow: i === screenIdx ? `0 0 8px ${screen.color}` : "none",
               }}
             />
           ))}
         </div>
       </div>
     </AbsoluteFill>
+  );
+};
+
+export const SystemTourScene: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const screenIdx = Math.min(SCREENS.length - 1, Math.floor(frame / SCREEN_DUR));
+  const localFrame = frame - screenIdx * SCREEN_DUR;
+
+  return (
+    <ScreenView
+      screen={SCREENS[screenIdx]}
+      screenIdx={screenIdx}
+      localFrame={localFrame}
+      fps={fps}
+    />
   );
 };
