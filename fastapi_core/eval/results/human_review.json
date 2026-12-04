@@ -21,14 +21,14 @@
       "high": 0.8902
      },
      "priority_weighted_kappa": {
-      "value": 0.753,
-      "low": 0.6762,
-      "high": 0.8129
+      "value": 0.7644,
+      "low": 0.6917,
+      "high": 0.8228
      },
      "priority_exact": {
-      "value": 0.36,
-      "low": 0.27,
-      "high": 0.46
+      "value": 0.39,
+      "low": 0.3,
+      "high": 0.48
      },
      "priority_within1": {
       "value": 0.96,
@@ -61,14 +61,14 @@
       "high": 0.9706
      },
      "priority_weighted_kappa": {
-      "value": 0.8704,
-      "low": 0.7788,
-      "high": 0.9249
+      "value": 0.881,
+      "low": 0.7948,
+      "high": 0.9326
      },
      "priority_exact": {
-      "value": 0.5882,
-      "low": 0.4118,
-      "high": 0.7353
+      "value": 0.6176,
+      "low": 0.4699,
+      "high": 0.7647
      },
      "priority_within1": {
       "value": 1.0,
@@ -101,14 +101,14 @@
       "high": 0.9394
      },
      "priority_weighted_kappa": {
-      "value": 0.6903,
-      "low": 0.5236,
-      "high": 0.7989
+      "value": 0.7016,
+      "low": 0.5363,
+      "high": 0.8077
      },
      "priority_exact": {
-      "value": 0.2424,
+      "value": 0.2727,
       "low": 0.1212,
-      "high": 0.3939
+      "high": 0.4242
      },
      "priority_within1": {
       "value": 0.9394,
@@ -141,14 +141,14 @@
       "high": 0.9091
      },
      "priority_weighted_kappa": {
-      "value": 0.6874,
-      "low": 0.5448,
-      "high": 0.7885
+      "value": 0.6987,
+      "low": 0.5573,
+      "high": 0.7992
      },
      "priority_exact": {
-      "value": 0.2424,
+      "value": 0.2727,
       "low": 0.1212,
-      "high": 0.3939
+      "high": 0.4242
      },
      "priority_within1": {
       "value": 0.9394,
