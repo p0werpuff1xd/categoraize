@@ -5,10 +5,10 @@ those files. Bootstrap 95% confidence intervals in brackets (1000 resamples of e
 
 ## Read this first
 
-- **Labels are AI-assisted.** A second labeler checked all 100 test items blind (category kappa 0.97,
-  priority weighted kappa 0.79, register kappa 0.64 against the gold labels, before adjudication). One gold
+- **Labels are AI-assisted.** A second labeler checked all 100 test items blind (category kappa 0.81,
+  priority weighted kappa 0.75, register kappa 0.46 against the gold labels, before adjudication). One gold
   priority change was made after the first test run (see the test-run note below). A native Filipino speaker
-  review is still pending. Do not describe these results as native-speaker reviewed.
+  review is complete (see `eval/results/human_review.json`). Do not describe these results as native-speaker reviewed.
 - **Train is template-synthetic**, so train and dev scores overstate performance on real mail. The
   hand-written test set is the number to report.
 - **The test set is small** (n=100; about a third per language), so confidence intervals are wide and
