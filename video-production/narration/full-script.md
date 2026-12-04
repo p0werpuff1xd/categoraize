@@ -34,7 +34,7 @@ understands it in any language you write, and tells you exactly what to do next.
 Every email you receive gets categorized automatically —
 you define the categories, and the system learns what each one looks like
 from your labeled examples.
-Each email also gets a priority score from P1 — most urgent — down to P5."
+Each email also gets a priority score from P5 — most urgent — down to P1."
 
 > 0:35 — Email Detail on screen
 "Opening an email shows you exactly why it was ranked the way it was.
