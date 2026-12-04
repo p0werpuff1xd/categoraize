@@ -1,0 +1,837 @@
+{
+ "stems": [
+  {
+   "original": "submitted",
+   "porter": "submit",
+   "snowball": "submit"
+  },
+  {
+   "original": "submitting",
+   "porter": "submit",
+   "snowball": "submit"
+  },
+  {
+   "original": "deadlines",
+   "porter": "deadlin",
+   "snowball": "deadlin"
+  },
+  {
+   "original": "reviewing",
+   "porter": "review",
+   "snowball": "review"
+  },
+  {
+   "original": "attached",
+   "porter": "attach",
+   "snowball": "attach"
+  },
+  {
+   "original": "meetings",
+   "porter": "meet",
+   "snowball": "meet"
+  },
+  {
+   "original": "approving",
+   "porter": "approv",
+   "snowball": "approv"
+  },
+  {
+   "original": "preferences",
+   "porter": "prefer",
+   "snowball": "prefer"
+  },
+  {
+   "original": "extended",
+   "porter": "extend",
+   "snowball": "extend"
+  },
+  {
+   "original": "updates",
+   "porter": "updat",
+   "snowball": "updat"
+  },
+  {
+   "original": "requirements",
+   "porter": "requir",
+   "snowball": "requir"
+  }
+ ],
+ "examples": [
+  {
+   "id": "dev-en-001",
+   "language": "en",
+   "gold": "work_tasks",
+   "subject": "Client call prep",
+   "body": "Hi Alex, the client call is Thursday at 11 AM. Prepare a one-page summary of the open issues and share it by Wednesday night. Thanks, Marco",
+   "pii_masked": false,
+   "units": [
+    "Client call prep",
+    "Hi Alex, the client call is Thursday at 11 AM.",
+    "Prepare a one-page summary of the open issues and share it by Wednesday night."
+   ],
+   "tokens_first12": [
+    "Hi",
+    "Alex",
+    ",",
+    "the",
+    "client",
+    "call",
+    "is",
+    "Thursday",
+    "at",
+    "11",
+    "AM",
+    "."
+   ],
+   "stopwords_removed_first12": [
+    "Hi",
+    "Alex",
+    ",",
+    "client",
+    "Thursday",
+    "11",
+    ".",
+    "Prepare",
+    "one-page",
+    "summary",
+    "open",
+    "issues"
+   ],
+   "stopword_drop_count": 11,
+   "token_count": 30,
+   "porter_first8": [
+    "hi",
+    "alex",
+    ",",
+    "the",
+    "client",
+    "call",
+    "is",
+    "thursday"
+   ],
+   "snowball_first8": [
+    "hi",
+    "alex",
+    ",",
+    "the",
+    "client",
+    "call",
+    "is",
+    "thursday"
+   ],
+   "taglish_normalized": "hi alex, the client call is thursday and 11 am. prepare a one-page summary of the open issues and share it by wednesday night. thanks, marco",
+   "cosine_raw_vs_no_stopwords": 0.8703
+  },
+  {
+   "id": "dev-en-002",
+   "language": "en",
+   "gold": "meetings",
+   "subject": "quick sync on launch plan",
+   "body": "Hey, can we sync for 15 minutes this afternoon? Need to align on the launch plan.",
+   "pii_masked": false,
+   "units": [
+    "quick sync on launch plan",
+    "Hey, can we sync for 15 minutes this afternoon?",
+    "Need to align on the launch plan."
+   ],
+   "tokens_first12": [
+    "Hey",
+    ",",
+    "can",
+    "we",
+    "sync",
+    "for",
+    "15",
+    "minutes",
+    "this",
+    "afternoon",
+    "?",
+    "Need"
+   ],
+   "stopwords_removed_first12": [
+    "Hey",
+    ",",
+    "sync",
+    "15",
+    "minutes",
+    "afternoon",
+    "?",
+    "Need",
+    "align",
+    "launch",
+    "plan",
+    "."
+   ],
+   "stopword_drop_count": 7,
+   "token_count": 19,
+   "porter_first8": [
+    "hey",
+    ",",
+    "can",
+    "we",
+    "sync",
+    "for",
+    "15",
+    "minut"
+   ],
+   "snowball_first8": [
+    "hey",
+    ",",
+    "can",
+    "we",
+    "sync",
+    "for",
+    "15",
+    "minut"
+   ],
+   "taglish_normalized": "hey, can we sync for 15 minutes this afternoon? need to align on the launch plan.",
+   "cosine_raw_vs_no_stopwords": 0.9244
+  },
+  {
+   "id": "dev-en-003",
+   "language": "en",
+   "gold": "school",
+   "subject": "Lab 4 report reminder",
+   "body": "Reminder: submit your Lab 4 report by Friday 5 PM. Reports submitted late lose 10 points. Dr. Cruz",
+   "pii_masked": false,
+   "units": [
+    "Lab 4 report reminder",
+    "Reminder: submit your Lab 4 report by Friday 5 PM.",
+    "Reports submitted late lose 10 points."
+   ],
+   "tokens_first12": [
+    "Reminder",
+    ":",
+    "submit",
+    "your",
+    "Lab",
+    "4",
+    "report",
+    "by",
+    "Friday",
+    "5",
+    "PM",
+    "."
+   ],
+   "stopwords_removed_first12": [
+    "Reminder",
+    ":",
+    "submit",
+    "Lab",
+    "4",
+    "report",
+    "Friday",
+    "5",
+    "PM",
+    ".",
+    "Reports",
+    "submitted"
+   ],
+   "stopword_drop_count": 2,
+   "token_count": 22,
+   "porter_first8": [
+    "remind",
+    ":",
+    "submit",
+    "your",
+    "lab",
+    "4",
+    "report",
+    "by"
+   ],
+   "snowball_first8": [
+    "remind",
+    ":",
+    "submit",
+    "your",
+    "lab",
+    "4",
+    "report",
+    "by"
+   ],
+   "taglish_normalized": "reminder: submit your lab 4 report by friday 5 pm. reports submitted late lose 10 points. dr. cruz",
+   "cosine_raw_vs_no_stopwords": 0.9781
+  },
+  {
+   "id": "dev-en-004",
+   "language": "en",
+   "gold": "job_search",
+   "subject": "Reference request",
+   "body": "Hi Alex, we are finalizing your offer. Please send two professional references by Thursday. Regards, HR Team",
+   "pii_masked": false,
+   "units": [
+    "Reference request",
+    "Hi Alex, we are finalizing your offer.",
+    "Please send two professional references by Thursday."
+   ],
+   "tokens_first12": [
+    "Hi",
+    "Alex",
+    ",",
+    "we",
+    "are",
+    "finalizing",
+    "your",
+    "offer",
+    ".",
+    "Please",
+    "send",
+    "two"
+   ],
+   "stopwords_removed_first12": [
+    "Hi",
+    "Alex",
+    ",",
+    "finalizing",
+    "offer",
+    ".",
+    "send",
+    "professional",
+    "references",
+    "Thursday",
+    ".",
+    "Regards"
+   ],
+   "stopword_drop_count": 6,
+   "token_count": 21,
+   "porter_first8": [
+    "hi",
+    "alex",
+    ",",
+    "we",
+    "are",
+    "final",
+    "your",
+    "offer"
+   ],
+   "snowball_first8": [
+    "hi",
+    "alex",
+    ",",
+    "we",
+    "are",
+    "final",
+    "your",
+    "offer"
+   ],
+   "taglish_normalized": "hi alex, we are finalizing your offer. please send two professional references by thursday. regards, hr team",
+   "cosine_raw_vs_no_stopwords": 0.9351
+  },
+  {
+   "id": "dev-mixed-001",
+   "language": "mixed",
+   "gold": "work_tasks",
+   "subject": "Contract review",
+   "body": "Alex, pa-review ng revised contract bago mag-noon bukas. Kailangan ma-sign ni legal.",
+   "pii_masked": false,
+   "units": [
+    "Contract review",
+    "Alex, pa-review ng revised contract bago mag-noon bukas.",
+    "Kailangan ma-sign ni legal."
+   ],
+   "tokens_first12": [
+    "Alex",
+    ",",
+    "pa-review",
+    "ng",
+    "revised",
+    "contract",
+    "bago",
+    "mag-noon",
+    "bukas",
+    ".",
+    "Kailangan",
+    "ma-sign"
+   ],
+   "stopwords_removed_first12": [
+    "Alex",
+    ",",
+    "pa-review",
+    "ng",
+    "revised",
+    "contract",
+    "bago",
+    "mag-noon",
+    "bukas",
+    ".",
+    "Kailangan",
+    "ma-sign"
+   ],
+   "stopword_drop_count": 0,
+   "token_count": 15,
+   "porter_first8": [
+    "alex",
+    ",",
+    "pa-review",
+    "ng",
+    "revis",
+    "contract",
+    "bago",
+    "mag-noon"
+   ],
+   "snowball_first8": [
+    "alex",
+    ",",
+    "pa-review",
+    "ng",
+    "revis",
+    "contract",
+    "bago",
+    "mag-noon"
+   ],
+   "taglish_normalized": "alex, -review of revised contract before mag-noon tomorrow. need ma-sign ni legal.",
+   "cosine_raw_vs_no_stopwords": 1.0
+  },
+  {
+   "id": "dev-mixed-002",
+   "language": "mixed",
+   "gold": "meetings",
+   "subject": "Standup moved",
+   "body": "Guys, i-move natin ang standup sa 10 AM bukas. Paki-confirm kung kaya.",
+   "pii_masked": false,
+   "units": [
+    "Standup moved",
+    "Guys, i-move natin ang standup sa 10 AM bukas.",
+    "Paki-confirm kung kaya."
+   ],
+   "tokens_first12": [
+    "Guys",
+    ",",
+    "i-move",
+    "natin",
+    "ang",
+    "standup",
+    "sa",
+    "10",
+    "AM",
+    "bukas",
+    ".",
+    "Paki-confirm"
+   ],
+   "stopwords_removed_first12": [
+    "Guys",
+    ",",
+    "i-move",
+    "natin",
+    "ang",
+    "standup",
+    "sa",
+    "10",
+    "bukas",
+    ".",
+    "Paki-confirm",
+    "kung"
+   ],
+   "stopword_drop_count": 1,
+   "token_count": 15,
+   "porter_first8": [
+    "guy",
+    ",",
+    "i-mov",
+    "natin",
+    "ang",
+    "standup",
+    "sa",
+    "10"
+   ],
+   "snowball_first8": [
+    "guy",
+    ",",
+    "i-mov",
+    "natin",
+    "ang",
+    "standup",
+    "sa",
+    "10"
+   ],
+   "taglish_normalized": "guys, i-move our the standup on 10 am tomorrow. please confirm if .",
+   "cosine_raw_vs_no_stopwords": 0.9544
+  },
+  {
+   "id": "dev-mixed-003",
+   "language": "mixed",
+   "gold": "school",
+   "subject": "Reminder sa exam",
+   "body": "Class, i-review niyo ang Chapters 5 to 8 para sa exam sa Monday, November 23. Good luck!",
+   "pii_masked": false,
+   "units": [
+    "Reminder sa exam",
+    "Class, i-review niyo ang Chapters 5 to 8 para sa exam sa Monday, November 23.",
+    "Good luck!"
+   ],
+   "tokens_first12": [
+    "Class",
+    ",",
+    "i-review",
+    "niyo",
+    "ang",
+    "Chapters",
+    "5",
+    "to",
+    "8",
+    "para",
+    "sa",
+    "exam"
+   ],
+   "stopwords_removed_first12": [
+    "Class",
+    ",",
+    "i-review",
+    "niyo",
+    "ang",
+    "Chapters",
+    "5",
+    "8",
+    "para",
+    "sa",
+    "exam",
+    "sa"
+   ],
+   "stopword_drop_count": 1,
+   "token_count": 21,
+   "porter_first8": [
+    "class",
+    ",",
+    "i-review",
+    "niyo",
+    "ang",
+    "chapter",
+    "5",
+    "to"
+   ],
+   "snowball_first8": [
+    "class",
+    ",",
+    "i-review",
+    "niyo",
+    "ang",
+    "chapter",
+    "5",
+    "to"
+   ],
+   "taglish_normalized": "class, i-review your the chapters 5 to 8 for on exam on monday, november 23. good luck!",
+   "cosine_raw_vs_no_stopwords": 0.9882
+  },
+  {
+   "id": "dev-mixed-004",
+   "language": "mixed",
+   "gold": "job_search",
+   "subject": "Salary expectations",
+   "body": "Hi Alex! Paki-send ang expected salary mo before end of day Friday para ma-finalize namin ang offer.",
+   "pii_masked": false,
+   "units": [
+    "Salary expectations",
+    "Hi Alex!",
+    "Paki-send ang expected salary mo before end of day Friday para ma-finalize namin ang offer."
+   ],
+   "tokens_first12": [
+    "Hi",
+    "Alex",
+    "!",
+    "Paki-send",
+    "ang",
+    "expected",
+    "salary",
+    "mo",
+    "before",
+    "end",
+    "of",
+    "day"
+   ],
+   "stopwords_removed_first12": [
+    "Hi",
+    "Alex",
+    "!",
+    "Paki-send",
+    "ang",
+    "expected",
+    "salary",
+    "mo",
+    "end",
+    "day",
+    "Friday",
+    "para"
+   ],
+   "stopword_drop_count": 2,
+   "token_count": 19,
+   "porter_first8": [
+    "hi",
+    "alex",
+    "!",
+    "paki-send",
+    "ang",
+    "expect",
+    "salari",
+    "mo"
+   ],
+   "snowball_first8": [
+    "hi",
+    "alex",
+    "!",
+    "paki-send",
+    "ang",
+    "expect",
+    "salari",
+    "mo"
+   ],
+   "taglish_normalized": "hi alex! please send the expected salary your before end of day friday for ma-finalize our the offer.",
+   "cosine_raw_vs_no_stopwords": 0.9555
+  },
+  {
+   "id": "dev-tl-001",
+   "language": "tl",
+   "gold": "work_tasks",
+   "subject": "Ulat sa linggong ito",
+   "body": "Alex, pakipadala ang lingguhang ulat bago mag-alas-singko ng hapon ngayon. Salamat.",
+   "pii_masked": false,
+   "units": [
+    "Ulat sa linggong ito",
+    "Alex, pakipadala ang lingguhang ulat bago mag-alas-singko ng hapon ngayon.",
+    "Salamat."
+   ],
+   "tokens_first12": [
+    "Alex",
+    ",",
+    "pakipadala",
+    "ang",
+    "lingguhang",
+    "ulat",
+    "bago",
+    "mag-alas-singko",
+    "ng",
+    "hapon",
+    "ngayon",
+    "."
+   ],
+   "stopwords_removed_first12": [
+    "Alex",
+    ",",
+    "pakipadala",
+    "ang",
+    "lingguhang",
+    "ulat",
+    "bago",
+    "mag-alas-singko",
+    "ng",
+    "hapon",
+    "ngayon",
+    "."
+   ],
+   "stopword_drop_count": 0,
+   "token_count": 14,
+   "porter_first8": [
+    "alex",
+    ",",
+    "pakipadala",
+    "ang",
+    "lingguhang",
+    "ulat",
+    "bago",
+    "mag-alas-singko"
+   ],
+   "snowball_first8": [
+    "alex",
+    ",",
+    "pakipadala",
+    "ang",
+    "lingguhang",
+    "ulat",
+    "bago",
+    "mag-alas-singko"
+   ],
+   "taglish_normalized": "alex, please send the lingguhang report before mag-alas-singko of afternoon today. thanks.",
+   "cosine_raw_vs_no_stopwords": 1.0
+  },
+  {
+   "id": "dev-tl-002",
+   "language": "tl",
+   "gold": "meetings",
+   "subject": "Maikling pulong",
+   "body": "Alex, magkita tayo mamayang alas-tres para pag-usapan ang badyet.",
+   "pii_masked": false,
+   "units": [
+    "Maikling pulong",
+    "Alex, magkita tayo mamayang alas-tres para pag-usapan ang badyet."
+   ],
+   "tokens_first12": [
+    "Alex",
+    ",",
+    "magkita",
+    "tayo",
+    "mamayang",
+    "alas-tres",
+    "para",
+    "pag-usapan",
+    "ang",
+    "badyet",
+    "."
+   ],
+   "stopwords_removed_first12": [
+    "Alex",
+    ",",
+    "magkita",
+    "tayo",
+    "mamayang",
+    "alas-tres",
+    "para",
+    "pag-usapan",
+    "ang",
+    "badyet",
+    "."
+   ],
+   "stopword_drop_count": 0,
+   "token_count": 11,
+   "porter_first8": [
+    "alex",
+    ",",
+    "magkita",
+    "tayo",
+    "mamayang",
+    "alas-tr",
+    "para",
+    "pag-usapan"
+   ],
+   "snowball_first8": [
+    "alex",
+    ",",
+    "magkita",
+    "tayo",
+    "mamayang",
+    "alas-tr",
+    "para",
+    "pag-usapan"
+   ],
+   "taglish_normalized": "alex, magkita we later today alas-tres for pag-usapan the badyet.",
+   "cosine_raw_vs_no_stopwords": 1.0
+  },
+  {
+   "id": "dev-tl-003",
+   "language": "tl",
+   "gold": "school",
+   "subject": "Paalala sa pagsusulit",
+   "body": "Mga mag-aaral, pag-aralan ang Kabanata 5 hanggang 8 para sa pagsusulit sa Lunes, Nobyembre 23.",
+   "pii_masked": false,
+   "units": [
+    "Paalala sa pagsusulit",
+    "Mga mag-aaral, pag-aralan ang Kabanata 5 hanggang 8 para sa pagsusulit sa Lunes, Nobyembre 23."
+   ],
+   "tokens_first12": [
+    "Mga",
+    "mag-aaral",
+    ",",
+    "pag-aralan",
+    "ang",
+    "Kabanata",
+    "5",
+    "hanggang",
+    "8",
+    "para",
+    "sa",
+    "pagsusulit"
+   ],
+   "stopwords_removed_first12": [
+    "Mga",
+    "mag-aaral",
+    ",",
+    "pag-aralan",
+    "ang",
+    "Kabanata",
+    "5",
+    "hanggang",
+    "8",
+    "para",
+    "sa",
+    "pagsusulit"
+   ],
+   "stopword_drop_count": 0,
+   "token_count": 18,
+   "porter_first8": [
+    "mga",
+    "mag-aar",
+    ",",
+    "pag-aralan",
+    "ang",
+    "kabanata",
+    "5",
+    "hanggang"
+   ],
+   "snowball_first8": [
+    "mga",
+    "mag-aar",
+    ",",
+    "pag-aralan",
+    "ang",
+    "kabanata",
+    "5",
+    "hanggang"
+   ],
+   "taglish_normalized": "mag-aaral, pag-aralan the kabanata 5 until 8 for on exam on monday, november 23.",
+   "cosine_raw_vs_no_stopwords": 1.0
+  },
+  {
+   "id": "dev-tl-004",
+   "language": "tl",
+   "gold": "job_search",
+   "subject": "Sahod na inaasahan",
+   "body": "Magandang araw po. Pakipadala po ang inyong inaasahang sahod bago mag-katapusan ng araw ng Biyernes upang matapos ang alok.",
+   "pii_masked": false,
+   "units": [
+    "Sahod na inaasahan",
+    "Magandang araw po.",
+    "Pakipadala po ang inyong inaasahang sahod bago mag-katapusan ng araw ng Biyernes upang matapos ang alok."
+   ],
+   "tokens_first12": [
+    "Magandang",
+    "araw",
+    "po",
+    ".",
+    "Pakipadala",
+    "po",
+    "ang",
+    "inyong",
+    "inaasahang",
+    "sahod",
+    "bago",
+    "mag-katapusan"
+   ],
+   "stopwords_removed_first12": [
+    "Magandang",
+    "araw",
+    "po",
+    ".",
+    "Pakipadala",
+    "po",
+    "ang",
+    "inyong",
+    "inaasahang",
+    "sahod",
+    "bago",
+    "mag-katapusan"
+   ],
+   "stopword_drop_count": 0,
+   "token_count": 21,
+   "porter_first8": [
+    "magandang",
+    "araw",
+    "po",
+    ".",
+    "pakipadala",
+    "po",
+    "ang",
+    "inyong"
+   ],
+   "snowball_first8": [
+    "magandang",
+    "araw",
+    "po",
+    ".",
+    "pakipadala",
+    "po",
+    "ang",
+    "inyong"
+   ],
+   "taglish_normalized": "magandang day . please send the inyong inaasahang sahod before mag-katapusan of day of friday upang matapos the alok.",
+   "cosine_raw_vs_no_stopwords": 1.0
+  }
+ ]
+}

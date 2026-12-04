@@ -1,0 +1,122 @@
+{
+ "spelling": [
+  {
+   "original": "Please submit the report by Friday.",
+   "variant": "Pls sbmt the rprt by Fri.",
+   "cosine": 0.203,
+   "zero_shot_original": "work_tasks",
+   "zero_shot_variant": "school",
+   "category_changed": true
+  },
+  {
+   "original": "Meeting tomorrow at 10 AM.",
+   "variant": "Mtg tmrw at 10am",
+   "cosine": 0.46,
+   "zero_shot_original": "meetings",
+   "zero_shot_variant": "personal",
+   "category_changed": true
+  },
+  {
+   "original": "Your invoice is overdue.",
+   "variant": "ur invoce is overdue",
+   "cosine": 0.558,
+   "zero_shot_original": "finance_billing",
+   "zero_shot_variant": "meetings",
+   "category_changed": true
+  },
+  {
+   "original": "Kailangan mong isumite ang report bukas.",
+   "variant": "Kailangan mo isumite report bukas",
+   "cosine": 0.885,
+   "zero_shot_original": "finance_billing",
+   "zero_shot_variant": "alerts",
+   "category_changed": true
+  },
+  {
+   "original": "Pakisend ang resume mo.",
+   "variant": "pa-send ung resume mo",
+   "cosine": 0.732,
+   "zero_shot_original": "job_search",
+   "zero_shot_variant": "job_search",
+   "category_changed": false
+  },
+  {
+   "original": "Congratulations, you got the job!",
+   "variant": "congrats u got the jb!!",
+   "cosine": 0.531,
+   "zero_shot_original": "job_search",
+   "zero_shot_variant": "personal",
+   "category_changed": true
+  },
+  {
+   "original": "Please review the contract today.",
+   "variant": "pls rvw the contrct today",
+   "cosine": 0.418,
+   "zero_shot_original": "work_tasks",
+   "zero_shot_variant": "finance_billing",
+   "category_changed": true
+  },
+  {
+   "original": "Your password was changed.",
+   "variant": "pswd changed, not u?",
+   "cosine": 0.43,
+   "zero_shot_original": "alerts",
+   "zero_shot_variant": "personal",
+   "category_changed": true
+  },
+  {
+   "original": "Magkita tayo bukas ng alas-tres.",
+   "variant": "magkita tayo bkas ng alas3",
+   "cosine": 0.669,
+   "zero_shot_original": "personal",
+   "zero_shot_variant": "personal",
+   "category_changed": false
+  },
+  {
+   "original": "Deadline ng thesis draft bukas ng hapon.",
+   "variant": "deadline ng thesis drft bukas ng hapon",
+   "cosine": 0.897,
+   "zero_shot_original": "school",
+   "zero_shot_variant": "school",
+   "category_changed": false
+  }
+ ],
+ "cleaning": [
+  {
+   "raw": "Hi  Alex,\n\nthe report   is\tready.",
+   "cleaned": "Hi Alex, the report is ready.",
+   "cosine": 1.0,
+   "changed": true
+  },
+  {
+   "raw": "IMPORTANT!!! SUBMIT NOW",
+   "cleaned": "IMPORTANT!!! SUBMIT NOW",
+   "cosine": 1.0,
+   "changed": false
+  },
+  {
+   "raw": "Re: “Deadline” – don’t miss it",
+   "cleaned": "Re: \"Deadline\" - don't miss it",
+   "cosine": 0.987,
+   "changed": true
+  },
+  {
+   "raw": "<b>Meeting</b> at 3 PM",
+   "cleaned": "Meeting at 3 PM",
+   "cosine": 0.865,
+   "changed": true
+  },
+  {
+   "raw": "Ang report ay​ ready na",
+   "cleaned": "Ang report ay ready na",
+   "cosine": 1.0,
+   "changed": true
+  },
+  {
+   "raw": "Café review tomorrow",
+   "cleaned": "Café review tomorrow",
+   "cosine": 1.0,
+   "changed": true
+  }
+ ]
+}
