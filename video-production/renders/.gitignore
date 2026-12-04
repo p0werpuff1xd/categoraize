@@ -1,5 +1,6 @@
-# Ignore intermediate chunk renders
+# Ignore intermediate chunk renders and concat helpers
 chunks/
 chunk*.mp4
+concat_list.txt
 # Keep the final master render
 !CategorAIze_Silent_Master.mp4
