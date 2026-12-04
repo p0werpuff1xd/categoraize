@@ -1,0 +1,5 @@
+# Ignore intermediate chunk renders
+chunks/
+chunk*.mp4
+# Keep the final master render
+!CategorAIze_Silent_Master.mp4
