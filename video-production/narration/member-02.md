@@ -15,7 +15,8 @@ a point in space — and that point is compared to the centroid of each category
 
 Watch the bars: each one is the cosine similarity between this email
 and that category's learned center.
-The highest score wins. Here — 'Work Tasks' scores 0.52, so the email is classified there."
+The highest score wins. In our demo, 'Work Tasks' scores 0.52 — so that's where this email lands.
+Your own categories would show up here instead."
 
 > 1:50 *(BIO tag chips animating)*
 "Step two: the Bi-LSTM-CRF tagger.

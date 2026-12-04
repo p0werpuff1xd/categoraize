@@ -19,8 +19,9 @@ and the final priority score — all computed in one pipeline pass."
 
 > 3:30 *(SBERT score section animates)*
 "First the category: SBERT compares the email's embedding to each of your category centroids.
-The winning category here is 'work_tasks' — scoring 0.52.
-The runner-up is 'meetings' at 0.24 — a clear margin, so the system is confident."
+The winning category in this demo is 'Work Tasks' — scoring 0.52.
+The runner-up is 'Meetings' at 0.24 — a clear margin, so the system is confident.
+These are the categories we defined for our inbox. You'd define your own."
 
 > 3:50 *(BIO tagger section animates)*
 "Then deadline detection: the Bi-LSTM-CRF found 'review by next week' —
@@ -53,12 +54,12 @@ and 'pls send the rpt' in Taglish all map to roughly the same point in embedding
 > 5:00 *(Spotlight on "Correct label" button)*
 "Now watch what happens when the system gets one wrong.
 
-Say this email was classified as 'meetings' — but it's actually a work task.
+Say this email was classified as 'Meetings' — but it's actually a work task.
 One click on 'Correct Label', select the right category,
 and the Rocchio update fires immediately.
 
-The work_tasks centroid shifts 20% toward this email's embedding.
-The meetings centroid shifts 15% away.
+The Work Tasks centroid shifts 20% toward this email's embedding.
+The Meetings centroid shifts 15% away.
 Both are renormalized. And the classifier is already smarter for the next email."
 
 > 5:20 *(Score summary / final animation)*
