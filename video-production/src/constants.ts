@@ -27,15 +27,15 @@ export const BRAND = {
 
 // Scene durations in frames (at 30fps) — 6-scene live-system-focused composition
 export const SCENES = {
-  COLD_OPEN:      { start:    0, frames:  600 }, // 20s
-  SYSTEM_TOUR:    { start:  600, frames:  900 }, // 30s
-  NLP_PIPELINE:   { start: 1500, frames: 1200 }, // 40s
-  INBOX_SHOWCASE: { start: 2700, frames: 1500 }, // 50s
-  LIVE_DEMO:      { start: 4200, frames:  900 }, // 30s
-  CREDITS:        { start: 5100, frames:  450 }, // 15s
+  COLD_OPEN:      { start:     0, frames:  600 }, // 20s
+  SYSTEM_TOUR:    { start:   600, frames: 1800 }, // 60s — 4 screens × 15s each
+  NLP_PIPELINE:   { start:  2400, frames: 2700 }, // 90s — 4 phases × ~22s each
+  INBOX_SHOWCASE: { start:  5100, frames: 3000 }, // 100s — main event
+  LIVE_DEMO:      { start:  8100, frames: 2100 }, // 70s — multilingual + rocchio
+  CREDITS:        { start: 10_200, frames:  600 }, // 20s
 } as const;
 
-export const TOTAL_FRAMES = 5550; // ~3:05 live-system demo
+export const TOTAL_FRAMES = 10_800; // 6:00 at 30fps
 
 // VERIFIED EXPERIMENTAL DATA
 // Source: fastapi_core/eval/results/B{1..4}_test.json
