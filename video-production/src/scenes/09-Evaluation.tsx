@@ -34,7 +34,7 @@ const ConfidenceBar: React.FC<{
             width: ciHi - ciLo,
             height: 8,
             top: 10,
-            background: color + "44",
+            background: `${color}44`,
             borderRadius: 4,
           }}
         />
@@ -110,7 +110,7 @@ const BIOTableRow: React.FC<{ token: string; tag: string; delay: number }> = ({ 
       </div>
       <div
         style={{
-          background: tagColor + "22",
+          background: `${tagColor}22`,
           border: `1px solid ${tagColor}55`,
           borderRadius: 6,
           padding: "4px 10px",
@@ -171,7 +171,7 @@ export const EvaluationScene: React.FC = () => {
                 </div>
                 <BarChart
                   data={Object.keys(EVAL_DATA.B4.perCategoryF1).map((k) => ({
-                    label: CATEGORY_META[k]?.emoji + " " + (CATEGORY_META[k]?.label?.split(" ")[0] ?? k),
+                    label: `${CATEGORY_META[k]?.emoji} ${CATEGORY_META[k]?.label?.split(" ")[0] ?? k}`,
                     value: EVAL_DATA.B4.perCategoryF1[k as keyof typeof EVAL_DATA.B4.perCategoryF1],
                     color: CATEGORY_META[k]?.color ?? BRAND.indigo,
                   }))}

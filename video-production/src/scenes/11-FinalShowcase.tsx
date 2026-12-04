@@ -333,19 +333,19 @@ export const FinalShowcaseScene: React.FC = () => {
                     input: "Your parcel is out for delivery today"
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
-                    <BioChip token="Your"      tag="O"      delay={20} />
-                    <BioChip token="parcel"    tag="O"      delay={30} />
-                    <BioChip token="is"        tag="O"      delay={40} />
-                    <BioChip token="out"       tag="O"      delay={50} />
-                    <BioChip token="for"       tag="O"      delay={60} />
-                    <BioChip token="delivery"  tag="O"      delay={70} />
-                    <BioChip token="today"     tag="B-DATE" delay={80} />
+                    <BioChip token="Your"      tag="O"      delay={1220} />
+                    <BioChip token="parcel"    tag="O"      delay={1230} />
+                    <BioChip token="is"        tag="O"      delay={1240} />
+                    <BioChip token="out"       tag="O"      delay={1250} />
+                    <BioChip token="for"       tag="O"      delay={1260} />
+                    <BioChip token="delivery"  tag="O"      delay={1270} />
+                    <BioChip token="today"     tag="B-DATE" delay={1280} />
                   </div>
                   <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: BRAND.textMuted }}>
                     DATE span detected: <strong style={{ color: BRAND.amber }}>"today"</strong> → deadline urgency
                   </div>
                 </div>
-                <div style={{ background: BRAND.bgCard, border: `1px solid ${BRAND.border}`, borderRadius: 10, padding: "12px 16px", opacity: sp(frame, fps, 440) }}>
+                <div style={{ background: BRAND.bgCard, border: `1px solid ${BRAND.border}`, borderRadius: 10, padding: "12px 16px", opacity: sp(frame, fps, 1440) }}>
                   <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 11, color: BRAND.textDim, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>Priority scoring</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                     {[
@@ -354,12 +354,12 @@ export const FinalShowcaseScene: React.FC = () => {
                       { label: "Sender role (no role assigned)",  val: "+0", color: BRAND.textDim },
                       { label: "VIP flag",                        val: "+0", color: BRAND.textDim },
                     ].map((r, i) => (
-                      <div key={i} style={{ display: "flex", justifyContent: "space-between", fontFamily: "system-ui, sans-serif", fontSize: 12, opacity: sp(frame, fps, 460 + i * 20) }}>
+                      <div key={i} style={{ display: "flex", justifyContent: "space-between", fontFamily: "system-ui, sans-serif", fontSize: 12, opacity: sp(frame, fps, 1460 + i * 20) }}>
                         <span style={{ color: BRAND.textMuted }}>{r.label}</span>
                         <span style={{ color: r.color, fontWeight: 700 }}>{r.val}</span>
                       </div>
                     ))}
-                    <div style={{ borderTop: `1px solid ${BRAND.border}`, marginTop: 4, paddingTop: 6, display: "flex", justifyContent: "space-between", fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 700, opacity: sp(frame, fps, 540) }}>
+                    <div style={{ borderTop: `1px solid ${BRAND.border}`, marginTop: 4, paddingTop: 6, display: "flex", justifyContent: "space-between", fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 700, opacity: sp(frame, fps, 1540) }}>
                       <span style={{ color: BRAND.text }}>Final priority</span>
                       <span style={{ color: BRAND.amber }}>P4 — High</span>
                     </div>
@@ -393,12 +393,12 @@ export const FinalShowcaseScene: React.FC = () => {
                     <div><span style={{ color: BRAND.textDim }}>γ = </span><strong style={{ color: BRAND.textDim }}>none</strong></div>
                   </div>
                 </div>
-                <div style={{ background: BRAND.bgCard, border: `1px solid ${BRAND.border}`, borderRadius: 10, padding: "12px 16px", opacity: sp(frame, fps, 630) }}>
+                <div style={{ background: BRAND.bgCard, border: `1px solid ${BRAND.border}`, borderRadius: 10, padding: "12px 16px", opacity: sp(frame, fps, 1900) }}>
                   <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: BRAND.text, lineHeight: 1.6 }}>
                     <strong style={{ color: BRAND.teal }}>Effect:</strong> Every correction nudges the category centroid toward the corrected email's embedding. Next similar email is classified correctly — without touching the SBERT model.
                   </div>
                 </div>
-                <div style={{ background: `${BRAND.green}11`, border: `1px solid ${BRAND.green}33`, borderRadius: 8, padding: "10px 14px", opacity: sp(frame, fps, 680) }}>
+                <div style={{ background: `${BRAND.green}11`, border: `1px solid ${BRAND.green}33`, borderRadius: 8, padding: "10px 14px", opacity: sp(frame, fps, 1950) }}>
                   <div style={{ fontFamily: "monospace", fontSize: 11, color: BRAND.green }}>
                     complexity: O(d) per correction · d=384 · no GPU required
                   </div>

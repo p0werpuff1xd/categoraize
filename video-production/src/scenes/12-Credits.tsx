@@ -31,7 +31,7 @@ const MemberCard: React.FC<{
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
           fontSize: 48,
           fontWeight: 800,
-          color: color + "44",
+          color: `${color}44`,
           lineHeight: 1,
           marginBottom: 8,
         }}
@@ -144,21 +144,18 @@ export const CreditsScene: React.FC = () => {
           <div style={{ display: "flex", gap: 20 }}>
             <MemberCard
               number="01"
-              role="Lead Developer"
               sections="Sections 1–4: Problem, Dataset, NLP Pipeline, Multilingual Embeddings"
               color={BRAND.indigo}
               delay={190}
             />
             <MemberCard
               number="02"
-              role="ML Engineer"
               sections="Sections 5–7: Comparison, Rocchio Feedback, Robustness Testing"
               color={BRAND.teal}
               delay={220}
             />
             <MemberCard
               number="03"
-              role="Researcher"
               sections="Sections 8–10: Evaluation, Contributions, Final Demo"
               color={BRAND.indigoBright}
               delay={250}

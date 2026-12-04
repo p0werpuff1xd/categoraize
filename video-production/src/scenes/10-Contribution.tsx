@@ -34,7 +34,7 @@ const ContribCard: React.FC<{
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
           fontSize: 42,
           fontWeight: 800,
-          color: color + "55",
+          color: `${color}55`,
           lineHeight: 1,
           flexShrink: 0,
           marginTop: -4,
