@@ -1,217 +1,184 @@
-# CategorAIze — Full Narration Script
-# DLSU-D NLP Final Project · Dec 2025
+# CategorAIze — Demo Script (Live System Focus)
+# DLSU-D NLP Final Project · Dec 2026
+# 3-Member Split · Tied to 6-Minute Video
 
-## Usage
-- Each scene timestamp is the **video time** when the narration line starts.
-- Lines marked [M1], [M2], [M3] are for Member 1, 2, 3 respectively.
-- Record each member's lines as one continuous audio file: `audio/member-01.wav`, `audio/member-02.wav`, `audio/member-03.wav`
-- Run `npm run video:final` after placing audio files to produce `CategorAIze.mp4`
+---
+
+## DIVISION OVERVIEW
+
+| Member | Scenes | Video Time | Role |
+|--------|--------|-----------|------|
+| M1 | Cold Open + System Tour | 0:00 – 1:20 | Intro & Live Tour |
+| M2 | NLP Pipeline | 1:20 – 2:50 | Algorithm Deep Dive |
+| M3 | Inbox Showcase + Live Demo + Credits | 2:50 – 6:00 | Priority Engine & Closing |
 
 ---
 
 ## SCENE 1 — Cold Open (0:00–0:20)
+**[M1]**
 
-[M1] 0:03  
-"Imagine receiving fifty emails a day — in English, Filipino, and Taglish — all mixed together.  
-Which ones need action? Which ones can wait?  
-This is the daily reality for students and staff in Philippine academic settings."
+> 0:03
+"How do you manage an inbox that speaks three languages at once —
+English, Filipino, and Taglish — all arriving in the same thread?
 
-[M1] 0:14  
-"CategorAIze is our answer: a multilingual email categorization system that understands  
-the way Filipinos actually write."
-
----
-
-## SCENE 2 — Research Problem (0:20–0:50)
-
-[M1] 0:22  
-"The problem has three parts.  
-First: eight category types, from work tasks to promotions to job applications.  
-Second: three languages — English, Filipino, and Taglish — the code-switched mix  
-most Philippine professionals actually use.  
-Third: 430 annotated emails, balanced across all three languages."
-
-[M1] 0:38  
-"Our hypothesis: a hybrid system combining SBERT embeddings with keyword signals  
-will outperform a pure keyword baseline by at least five percentage points."
+This is CategorAIze: a live, running system that reads your email,
+understands it in any language you write, and tells you exactly what to do next."
 
 ---
 
-## SCENE 3 — Dataset (0:50–1:30)
+## SCENE 2 — System Tour (0:20–1:20)
+**[M1]**
 
-[M2] 0:52  
-"We built a dataset of 430 emails: 300 for training, 30 for development, and 100 for testing.  
-The test set was frozen before any model training — no peeking."
+> 0:22 — Priority Inbox on screen
+"This is the Priority Inbox — the main view of CategorAIze.
+Every email you receive gets sorted into one of eight categories:
+alerts, finance, job search, meetings, personal, promotions, school, or work tasks.
+And each one gets a priority score from P1 — most urgent — down to P5."
 
-[M2] 1:02  
-"One third each: English, Filipino, and Taglish.  
-Eight categories — alerts, finance, job search, meetings, personal, promotions,  
-school, and work tasks.  
-The distribution is intentionally balanced to avoid majority-class bias."
+> 0:35 — Email Detail on screen
+"Opening an email shows you exactly why it was ranked the way it was.
+Right here you can see the category the system assigned, the priority score,
+and the deadline it detected — all computed in real time the moment the email arrived."
 
-[M2] 1:18  
-"All emails are either human-written from real academic contexts  
-or synthetically generated to fill gaps — clearly labeled either way."
+> 0:50 — Contacts page on screen
+"The Contacts page is where sender roles are configured.
+When an email comes in from a professor or department head,
+the system gives it an automatic priority boost.
+This is part of the scoring — it's not just what the email says, but who sent it."
 
----
-
-## SCENE 4 — NLP Pipeline (1:30–2:00)
-
-[M2] 1:32  
-"Before any classification, every email passes through our NLP pipeline:  
-strip HTML tags, lowercase everything, remove punctuation, then tokenize."
-
-[M2] 1:42  
-"One important note: we did explore stop-word removal, stemming, and lemmatization  
-as NLP course exercises — but we did NOT include them in the production classifier.  
-Why? Negation. The phrase 'not available' becomes 'available' after stemming —  
-completely reversing the meaning."
+> 1:05 — Label Studio on screen
+"And this is Label Studio — our annotation interface.
+Every time you correct a misclassified email, you're feeding the system.
+That correction triggers a live update to the classifier — no retraining, no waiting.
+The system learns from you in real time."
 
 ---
 
-## SCENE 5 — Multilingual Embeddings (2:00–2:30)
+## SCENE 3 — NLP Pipeline (1:20–2:50)
+**[M2]**
 
-[M2] 2:02  
-"The core of our system is SBERT: paraphrase-multilingual-MiniLM-L12-v2.  
-This model maps text from over fifty languages into the same 384-dimensional space."
+> 1:22 — SBERT score bars animating
+"Here's what happens inside the system the moment an email arrives.
 
-[M2] 2:14  
-"Watch what happens to these three semantically identical sentences —  
-one in English, one in Filipino, one in Taglish.  
-Despite different words, different scripts, different grammar —  
-all three land close together in embedding space.  
-That proximity is what allows our classifier to work across languages."
+Step one: the email text is embedded using SBERT —
+specifically, paraphrase-multilingual-MiniLM-L12-v2.
+This model converts your email into a 384-dimensional vector —
+a point in space — and that point is compared to the centroid of each category.
 
----
+Watch the bars: each one is the cosine similarity between this email
+and that category's learned center.
+The highest score wins. Here — 'Orders' scores 0.47, so the email is classified there."
 
-## SCENE 6 — System Comparison (2:30–3:10)
+> 1:50 — BIO tag chips animating
+"Step two: the Bi-LSTM-CRF tagger.
 
-[M3] 2:32  
-"Let's compare our baseline against the full system.  
-Baseline B1 uses TF-IDF keyword matching plus sender role signals.  
-It achieves 68% accuracy and a macro F1 of 0.725."
+While SBERT handles the category, a separate neural network reads the email
+word by word and labels each token with a BIO tag:
+B-TASK marks the beginning of a task, I-TASK continues it.
+B-DATE and I-DATE capture deadlines.
+Everything else is O — outside any named entity.
 
-[M3] 2:46  
-"Our full system — B4 — adds multilingual SBERT embeddings on top.  
-Result: 77% accuracy, macro F1 of 0.770.  
-That's a nine percentage point improvement in accuracy, four and a half points in F1,  
-and a 13.2% relative gain."
+If a deadline is detected, the priority score gets a plus-two boost automatically.
+No rules, no keywords — the model learned what deadlines look like
+from annotated Taglish, Filipino, and English examples."
 
-[M3] 3:00  
-"Why not just use SBERT alone?  
-We tried. B2 — zero-shot SBERT with no keywords — classified 72 out of 100 emails  
-as null: below threshold. The keywords are essential."
+> 2:20 — Rocchio formula + spotlight animation
+"Step three: Rocchio Feedback.
 
----
+This is what makes the system adaptive.
+When you correct an email's category, the algorithm adjusts the category centroids —
+alpha 0.20 pulls the correct centroid closer to this email's embedding,
+beta 0.15 pushes the wrong centroid slightly away.
 
-## SCENE 7 — Rocchio Feedback (3:10–3:40)
-
-[M3] 3:12  
-"What happens when the system gets it wrong?  
-Take test email test-en-001: the subject line says 'submit the report' —  
-but our system predicted 'meetings' because the email mentioned a deadline."
-
-[M3] 3:24  
-"The user corrects it to 'work_tasks'. Our Rocchio algorithm then adjusts:  
-it pulls the work_tasks centroid slightly toward this email's embedding,  
-and pushes the meetings centroid slightly away.  
-Alpha is 0.20 for the positive update, beta is 0.15 for the negative push.  
-Both centroids are L2-normalized after the update."
-
-[M3] 3:35  
-"The key insight: this costs only 384 floating-point operations.  
-No retraining. No GPU. The transformer is never touched."
+The result: 384 floating-point operations. No GPU. No retraining.
+The transformer stays frozen — only the centroid positions move."
 
 ---
 
-## SCENE 8 — Robustness Testing (3:40–4:10)
+## SCENE 4 — Inbox Showcase (2:50–4:30)
+**[M3]**
 
-[M1] 3:42  
-"We stress-tested the system with five types of real-world variation."
+> 2:52 — Priority Inbox expanding, email list animating
+"Now let's watch all three algorithms work together on a real email.
 
-[M1] 3:46  
-"Abbreviations — 'pls submit the rpt tmrw' — still correctly classified as work_tasks.  
-Filipino misspellings — 'pksumit ang ulat bukas' — also correct."
+The inbox is live — these are actual emails flowing through the system.
+Each row shows the category, the priority badge, and the computed score."
 
-[M1] 3:56  
-"Negation is a known weakness: 'NOT available' still maps to meetings  
-because the SBERT embedding for 'not available' is still closest to the meetings centroid.  
-This is a limitation we document openly."
+> 3:10 — Email detail panel slides in
+"Clicking into an email opens the full breakdown.
+The system shows you its work:
+the SBERT category match, the BIO-detected deadline, the sender role weight,
+and the final priority score — all computed in one pipeline pass."
 
-[M1] 4:04  
-"By language: English tops at 79.4%, Taglish at 78.8%, pure Filipino at 72.7%.  
-Filipino is hardest — fewer Filipino-specific anchors in training."
+> 3:30 — SBERT score section animates
+"First the category: SBERT compares the email's embedding to all eight centroids.
+The winning category here is 'work_tasks' — highest cosine similarity.
+The runner-up is 'meetings', just 0.08 lower — so the system is fairly confident."
 
----
+> 3:50 — BIO tagger section animates
+"Then deadline detection: the Bi-LSTM-CRF found 'submit by Friday' —
+B-DATE on 'Friday', I-DATE extending to the end of the phrase.
+That detection adds two points to the priority score.
+Without it, this email would be P3. With it — P1."
 
-## SCENE 9 — Evaluation Results (4:10–5:00)
+> 4:10 — Rocchio / full score section
+"Finally the complete score: category base, deadline boost, sender role, VIP flag.
+Everything adds up to the final priority badge you see in the inbox.
 
-[M3] 4:12  
-"Our main evaluation metric is macro F1, which weights all eight categories equally —  
-preventing high-frequency categories from masking low-frequency ones."
-
-[M3] 4:22  
-"B4 achieves macro F1 of 0.770, compared to B1's 0.725.  
-The 95% bootstrap confidence intervals — computed over 10,000 resamples —  
-are 0.69 to 0.85 for B4, and 0.59 to 0.77 for B1."
-
-[M3] 4:35  
-"The intervals overlap. With only 100 test emails, we cannot claim  
-statistical significance. But the nine-point point estimate improvement  
-is consistent with our hypothesis."
-
-[M3] 4:46  
-"Our Bi-LSTM-CRF tagger achieves DATE entity F1 of 0.963 —  
-nearly perfect. TASK entity F1 is 0.732, which is harder because  
-task spans are longer and more variable."
+This isn't a rule engine. Each component is a trained model.
+The only thing you configure is who gets a role boost in Contacts."
 
 ---
 
-## SCENE 10 — Contributions (5:00–5:20)
+## SCENE 5 — Live Demo (4:30–5:40)
+**[M3]**
 
-[M2] 5:02  
-"To summarize our contributions:  
-One — a multilingual hybrid classifier for Philippine academic email contexts.  
-Two — a Bi-LSTM-CRF NER tagger for Taglish BIO sequences.  
-Three — a Rocchio adaptation method that runs at O(d) with no retraining.  
-Four — a balanced multilingual dataset of 430 annotated emails."
+> 4:32 — Label Studio with multilingual emails, language cards animating
+"The system handles all three languages natively — no translation step.
 
-[M2] 5:14  
-"Limitations: small test set, closed category system, negation handling, and  
-SBERT inference latency of around 120 milliseconds without GPU."
+Here are three semantically identical emails:
+one in English, one in Filipino, one in Taglish.
+All three get classified as 'work_tasks'. All three are P2.
+
+SBERT was trained on over fifty languages simultaneously —
+so 'send the report' in English, 'ipadala ang ulat' in Filipino,
+and 'pls send the rpt' in Taglish all map to roughly the same point in embedding space."
+
+> 5:00 — Spotlight on "Correct label" button
+"Now watch what happens when the system gets one wrong.
+
+Say this email was classified as 'meetings' — but it's actually a work task.
+One click on 'Correct Label', select the right category,
+and the Rocchio update fires immediately.
+
+The work_tasks centroid shifts 20% toward this email's embedding.
+The meetings centroid shifts 15% away.
+Both are renormalized. And the classifier is already smarter for the next email."
+
+> 5:20 — Score summary / final animation
+"That feedback loop is the core design principle of CategorAIze:
+the model improves through use, in real time, without touching any weights.
+
+Every correction you make trains the system for everyone on the same inbox."
 
 ---
 
-## SCENE 11 — Final Demo (5:20–5:50)
+## SCENE 6 — Credits (5:40–6:00)
+**[M1 leads, M2 and M3 join]**
 
-[M1] 5:22  
-"Let's see the system in action on our actual test results."
+> 5:42
+"CategorAIze — multilingual, adaptive, live.
+Built for Philippine academic email contexts.
+DLSU-D NLP Final Project, 2025–2026.
 
-[M1] 5:26  
-"Each email flows through the pipeline — cleaned, embedded, scored against  
-all eight category centroids, with keyword and role boosts applied.  
-The top category is returned in under a second."
-
-[M1] 5:38  
-"When the user disagrees, one correction triggers a Rocchio update.  
-Next time a similar email arrives — the system does better."
-
----
-
-## SCENE 12 — Credits (5:50–6:10)
-
-[M1 + M2 + M3 together, or M1 solo] 5:52  
-"CategorAIze — multilingual email categorization for Philippine academic contexts.  
-DLSU-D, NLP Final Project, 2024–2025.  
 Thank you."
 
 ---
 
-## Technical Notes for Recording
+## RECORDING NOTES
 
-- Target: 180–200 words per minute for clarity with technical terms
-- Pause 0.5–1 second between bullets
-- Emphasize numbers: "nine percentage points", "0.770", "10,000 resamples"
-- Taglish terms: pronounce naturally as a Filipino would
-- File format: 44.1kHz, 16-bit WAV, mono or stereo both fine
-- Naming: `audio/member-01.wav`, `audio/member-02.wav`, `audio/member-03.wav`
+- **Pace**: 160–180 words per minute. Technical terms get a half-beat pause after them.
+- **Numbers**: speak clearly — "zero point four seven", "three eighty-four dimensions", "plus two"
+- **Taglish phrases**: pronounce naturally as you would in conversation
+- **Handoff cues**: M1 ends at 1:20 (Label Studio on screen), M2 ends at 2:50 (Rocchio formula fading), M3 ends at 5:40 (credits appear)
+- **File naming**: `audio/member-01.wav`, `audio/member-02.wav`, `audio/member-03.wav` — 44.1kHz 16-bit WAV

@@ -1,50 +1,46 @@
-# Member 02 — Narration Lines
-
-## Scenes: 3, 4, 5, 10
-
-### SCENE 3 (0:52–1:28)
-"We built a dataset of 430 emails: 300 for training, 30 for development, and 100 for testing.  
-The test set was frozen before any model training — no peeking.
-
-One third each: English, Filipino, and Taglish.  
-Eight categories — alerts, finance, job search, meetings, personal, promotions,  
-school, and work tasks.  
-The distribution is intentionally balanced to avoid majority-class bias.
-
-All emails are either human-written from real academic contexts  
-or synthetically generated to fill gaps — clearly labeled either way."
+# Member 02 — Demo Script
+# Scenes: NLP Pipeline (1:20 – 2:50)
 
 ---
 
-### SCENE 4 (1:32–1:58)
-"Before any classification, every email passes through our NLP pipeline:  
-strip HTML tags, lowercase everything, remove punctuation, then tokenize.
+## SCENE 3 — NLP Pipeline (1:20–2:50)
 
-One important note: we did explore stop-word removal, stemming, and lemmatization  
-as NLP course exercises — but we did NOT include them in the production classifier.  
-Why? Negation. The phrase 'not available' becomes 'available' after stemming —  
-completely reversing the meaning."
+> 1:22 *(SBERT score bars animating)*
+"Here's what happens inside the system the moment an email arrives.
+
+Step one: the email text is embedded using SBERT —
+specifically, paraphrase-multilingual-MiniLM-L12-v2.
+This model converts your email into a 384-dimensional vector —
+a point in space — and that point is compared to the centroid of each category.
+
+Watch the bars: each one is the cosine similarity between this email
+and that category's learned center.
+The highest score wins. Here — 'Orders' scores 0.47, so the email is classified there."
+
+> 1:50 *(BIO tag chips animating)*
+"Step two: the Bi-LSTM-CRF tagger.
+
+While SBERT handles the category, a separate neural network reads the email
+word by word and labels each token with a BIO tag:
+B-TASK marks the beginning of a task, I-TASK continues it.
+B-DATE and I-DATE capture deadlines.
+Everything else is O — outside any named entity.
+
+If a deadline is detected, the priority score gets a plus-two boost automatically.
+No rules, no keywords — the model learned what deadlines look like
+from annotated Taglish, Filipino, and English examples."
+
+> 2:20 *(Rocchio formula + spotlight animation)*
+"Step three: Rocchio Feedback.
+
+This is what makes the system adaptive.
+When you correct an email's category, the algorithm adjusts the category centroids —
+alpha 0.20 pulls the correct centroid closer to this email's embedding,
+beta 0.15 pushes the wrong centroid slightly away.
+
+The result: 384 floating-point operations. No GPU. No retraining.
+The transformer stays frozen — only the centroid positions move."
 
 ---
 
-### SCENE 5 (2:02–2:28)
-"The core of our system is SBERT: paraphrase-multilingual-MiniLM-L12-v2.  
-This model maps text from over fifty languages into the same 384-dimensional space.
-
-Watch what happens to these three semantically identical sentences —  
-one in English, one in Filipino, one in Taglish.  
-Despite different words, different scripts, different grammar —  
-all three land close together in embedding space.  
-That proximity is what allows our classifier to work across languages."
-
----
-
-### SCENE 10 (5:02–5:18)
-"To summarize our contributions:  
-One — a multilingual hybrid classifier for Philippine academic email contexts.  
-Two — a Bi-LSTM-CRF NER tagger for Taglish BIO sequences.  
-Three — a Rocchio adaptation method that runs at O(d) with no retraining.  
-Four — a balanced multilingual dataset of 430 annotated emails.
-
-Limitations: small test set, closed category system, negation handling, and  
-SBERT inference latency of around 120 milliseconds without GPU."
+**Handoff to M3 at 2:50** *(Rocchio formula fades, Inbox Showcase begins)*

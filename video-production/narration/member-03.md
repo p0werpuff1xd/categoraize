@@ -1,51 +1,84 @@
-# Member 03 — Narration Lines
-
-## Scenes: 6, 7, 9
-
-### SCENE 6 (2:32–3:08)
-"Let's compare our baseline against the full system.  
-Baseline B1 uses TF-IDF keyword matching plus sender role signals.  
-It achieves 68% accuracy and a macro F1 of 0.725.
-
-Our full system — B4 — adds multilingual SBERT embeddings on top.  
-Result: 77% accuracy, macro F1 of 0.770.  
-That's a nine percentage point improvement in accuracy, four and a half points in F1,  
-and a 13.2% relative gain.
-
-Why not just use SBERT alone?  
-We tried. B2 — zero-shot SBERT with no keywords — classified 72 out of 100 emails  
-as null: below threshold. The keywords are essential."
+# Member 03 — Demo Script
+# Scenes: Inbox Showcase + Live Demo + Credits (2:50 – 6:00)
 
 ---
 
-### SCENE 7 (3:12–3:38)
-"What happens when the system gets it wrong?  
-Take test email test-en-001: the subject line says 'submit the report' —  
-but our system predicted 'meetings' because the email mentioned a deadline.
+## SCENE 4 — Inbox Showcase (2:50–4:30)
 
-The user corrects it to 'work_tasks'. Our Rocchio algorithm then adjusts:  
-it pulls the work_tasks centroid slightly toward this email's embedding,  
-and pushes the meetings centroid slightly away.  
-Alpha is 0.20 for the positive update, beta is 0.15 for the negative push.  
-Both centroids are L2-normalized after the update.
+> 2:52 *(Priority Inbox expanding, email list animating)*
+"Now let's watch all three algorithms work together on a real email.
 
-The key insight: this costs only 384 floating-point operations.  
-No retraining. No GPU. The transformer is never touched."
+The inbox is live — these are actual emails flowing through the system.
+Each row shows the category, the priority badge, and the computed score."
+
+> 3:10 *(Email detail panel slides in)*
+"Clicking into an email opens the full breakdown.
+The system shows you its work:
+the SBERT category match, the BIO-detected deadline, the sender role weight,
+and the final priority score — all computed in one pipeline pass."
+
+> 3:30 *(SBERT score section animates)*
+"First the category: SBERT compares the email's embedding to all eight centroids.
+The winning category here is 'work_tasks' — highest cosine similarity.
+The runner-up is 'meetings', just 0.08 lower — so the system is fairly confident."
+
+> 3:50 *(BIO tagger section animates)*
+"Then deadline detection: the Bi-LSTM-CRF found 'submit by Friday' —
+B-DATE on 'Friday', I-DATE extending to the end of the phrase.
+That detection adds two points to the priority score.
+Without it, this email would be P3. With it — P1."
+
+> 4:10 *(Full score section animates)*
+"Finally the complete score: category base, deadline boost, sender role, VIP flag.
+Everything adds up to the final priority badge you see in the inbox.
+
+This isn't a rule engine. Each component is a trained model.
+The only thing you configure is who gets a role boost in Contacts."
 
 ---
 
-### SCENE 9 (4:12–4:58)
-"Our main evaluation metric is macro F1, which weights all eight categories equally —  
-preventing high-frequency categories from masking low-frequency ones.
+## SCENE 5 — Live Demo (4:30–5:40)
 
-B4 achieves macro F1 of 0.770, compared to B1's 0.725.  
-The 95% bootstrap confidence intervals — computed over 10,000 resamples —  
-are 0.69 to 0.85 for B4, and 0.59 to 0.77 for B1.
+> 4:32 *(Label Studio, language cards animating)*
+"The system handles all three languages natively — no translation step.
 
-The intervals overlap. With only 100 test emails, we cannot claim  
-statistical significance. But the nine-point point estimate improvement  
-is consistent with our hypothesis.
+Here are three semantically identical emails:
+one in English, one in Filipino, one in Taglish.
+All three get classified as 'work_tasks'. All three are P2.
 
-Our Bi-LSTM-CRF tagger achieves DATE entity F1 of 0.963 —  
-nearly perfect. TASK entity F1 is 0.732, which is harder because  
-task spans are longer and more variable."
+SBERT was trained on over fifty languages simultaneously —
+so 'send the report' in English, 'ipadala ang ulat' in Filipino,
+and 'pls send the rpt' in Taglish all map to roughly the same point in embedding space."
+
+> 5:00 *(Spotlight on "Correct label" button)*
+"Now watch what happens when the system gets one wrong.
+
+Say this email was classified as 'meetings' — but it's actually a work task.
+One click on 'Correct Label', select the right category,
+and the Rocchio update fires immediately.
+
+The work_tasks centroid shifts 20% toward this email's embedding.
+The meetings centroid shifts 15% away.
+Both are renormalized. And the classifier is already smarter for the next email."
+
+> 5:20 *(Score summary / final animation)*
+"That feedback loop is the core design principle of CategorAIze:
+the model improves through use, in real time, without touching any weights.
+
+Every correction you make trains the system for everyone on the same inbox."
+
+---
+
+## SCENE 6 — Credits (5:40–6:00)
+*(M1 leads, M2 and M3 join)*
+
+> 5:42
+"CategorAIze — multilingual, adaptive, live.
+Built for Philippine academic email contexts.
+DLSU-D NLP Final Project, 2025–2026.
+
+Thank you."
+
+---
+
+**Takes over from M2 at 2:50** *(Inbox Showcase begins)*

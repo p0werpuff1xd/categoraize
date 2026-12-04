@@ -1,57 +1,56 @@
-# Member 01 — Narration Lines
-
-## Scenes: 1, 2, 8, 11, 12
-
-### SCENE 1 (0:03–0:17)
-"Imagine receiving fifty emails a day — in English, Filipino, and Taglish — all mixed together.  
-Which ones need action? Which ones can wait?  
-This is the daily reality for students and staff in Philippine academic settings.
-
-CategorAIze is our answer: a multilingual email categorization system that understands  
-the way Filipinos actually write."
+# Member 01 — Demo Script
+# Scenes: Cold Open + System Tour (0:00 – 1:20)
 
 ---
 
-### SCENE 2 (0:22–0:46)
-"The problem has three parts.  
-First: eight category types, from work tasks to promotions to job applications.  
-Second: three languages — English, Filipino, and Taglish — the code-switched mix  
-most Philippine professionals actually use.  
-Third: 430 annotated emails, balanced across all three languages.
+## SCENE 1 — Cold Open (0:00–0:20)
 
-Our hypothesis: a hybrid system combining SBERT embeddings with keyword signals  
-will outperform a pure keyword baseline by at least five percentage points."
+> 0:03
+"How do you manage an inbox that speaks three languages at once —
+English, Filipino, and Taglish — all arriving in the same thread?
 
----
-
-### SCENE 8 (3:42–4:08)
-"We stress-tested the system with five types of real-world variation.
-
-Abbreviations — 'pls submit the rpt tmrw' — still correctly classified as work_tasks.  
-Filipino misspellings — 'pksumit ang ulat bukas' — also correct.
-
-Negation is a known weakness: 'NOT available' still maps to meetings  
-because the SBERT embedding for 'not available' is still closest to the meetings centroid.  
-This is a limitation we document openly.
-
-By language: English tops at 79.4%, Taglish at 78.8%, pure Filipino at 72.7%.  
-Filipino is hardest — fewer Filipino-specific anchors in training."
+This is CategorAIze: a live, running system that reads your email,
+understands it in any language you write, and tells you exactly what to do next."
 
 ---
 
-### SCENE 11 (5:22–5:48)
-"Let's see the system in action on our actual test results.
+## SCENE 2 — System Tour (0:20–1:20)
 
-Each email flows through the pipeline — cleaned, embedded, scored against  
-all eight category centroids, with keyword and role boosts applied.  
-The top category is returned in under a second.
+> 0:22 *(Priority Inbox on screen)*
+"This is the Priority Inbox — the main view of CategorAIze.
+Every email you receive gets sorted into one of eight categories:
+alerts, finance, job search, meetings, personal, promotions, school, or work tasks.
+And each one gets a priority score from P1 — most urgent — down to P5."
 
-When the user disagrees, one correction triggers a Rocchio update.  
-Next time a similar email arrives — the system does better."
+> 0:35 *(Email Detail on screen)*
+"Opening an email shows you exactly why it was ranked the way it was.
+Right here you can see the category the system assigned, the priority score,
+and the deadline it detected — all computed in real time the moment the email arrived."
+
+> 0:50 *(Contacts page on screen)*
+"The Contacts page is where sender roles are configured.
+When an email comes in from a professor or department head,
+the system gives it an automatic priority boost.
+This is part of the scoring — it's not just what the email says, but who sent it."
+
+> 1:05 *(Label Studio on screen)*
+"And this is Label Studio — our annotation interface.
+Every time you correct a misclassified email, you're feeding the system.
+That correction triggers a live update to the classifier — no retraining, no waiting.
+The system learns from you in real time."
 
 ---
 
-### SCENE 12 (5:52–6:08)
-"CategorAIze — multilingual email categorization for Philippine academic contexts.  
-DLSU-D, NLP Final Project, 2024–2025.  
+## SCENE 6 — Credits (5:40–6:00)
+*(Join M2 and M3 for the closing)*
+
+> 5:42
+"CategorAIze — multilingual, adaptive, live.
+Built for Philippine academic email contexts.
+DLSU-D NLP Final Project, 2025–2026.
+
 Thank you."
+
+---
+
+**Handoff to M2 at 1:20** *(Label Studio fades, NLP Pipeline scene begins)*
