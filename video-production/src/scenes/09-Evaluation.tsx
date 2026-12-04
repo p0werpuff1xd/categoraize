@@ -265,7 +265,7 @@ export const EvaluationScene: React.FC = () => {
                 }}
               >
                 <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: BRAND.textMuted, lineHeight: 1.5 }}>
-                  <strong style={{ color: BRAND.teal }}>Why Macro-F1?</strong> With 8 categories of similar size, Macro-F1 weights each category equally — preventing high-frequency categories from masking poor performance on smaller ones (e.g., job_search n=9).
+                  <strong style={{ color: BRAND.teal }}>Why Macro-F1?</strong> With balanced categories, Macro-F1 weights each category equally — preventing high-frequency categories from masking poor performance on smaller ones.
                 </div>
               </div>
             )}

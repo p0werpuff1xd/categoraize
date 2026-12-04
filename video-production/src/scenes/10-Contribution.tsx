@@ -123,7 +123,7 @@ export const ContributionScene: React.FC = () => {
             <ContribCard
               number="04"
               heading="Balanced Multilingual Dataset"
-              body="Assembled and annotated 430 emails (300 train / 30 dev / 100 test) with 34% English, 33% Taglish, 33% Filipino across 8 categories — a novel Philippine academic/workplace email corpus."
+              body="Assembled and annotated 430 emails (300 train / 30 dev / 100 test) with 34% English, 33% Taglish, 33% Filipino across your defined categories — a novel Philippine academic/workplace email corpus."
               color={BRAND.amber}
               delay={120}
             />

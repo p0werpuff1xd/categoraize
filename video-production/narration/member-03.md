@@ -18,7 +18,7 @@ the SBERT category match, the BIO-detected deadline, the sender role weight,
 and the final priority score — all computed in one pipeline pass."
 
 > 3:30 *(SBERT score section animates)*
-"First the category: SBERT compares the email's embedding to all eight centroids.
+"First the category: SBERT compares the email's embedding to each of your category centroids.
 The winning category here is 'work_tasks' — highest cosine similarity.
 The runner-up is 'meetings', just 0.08 lower — so the system is fairly confident."
 

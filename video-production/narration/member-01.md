@@ -18,9 +18,10 @@ understands it in any language you write, and tells you exactly what to do next.
 
 > 0:22 *(Priority Inbox on screen)*
 "This is the Priority Inbox — the main view of CategorAIze.
-Every email you receive gets sorted into one of eight categories:
-alerts, finance, job search, meetings, personal, promotions, school, or work tasks.
-And each one gets a priority score from P1 — most urgent — down to P5."
+Every email you receive gets categorized automatically —
+you define the categories, and the system learns what each one looks like
+from your labeled examples.
+Each email also gets a priority score from P1 — most urgent — down to P5."
 
 > 0:35 *(Email Detail on screen)*
 "Opening an email shows you exactly why it was ranked the way it was.

@@ -184,7 +184,7 @@ export const ComparisonScene: React.FC = () => {
             <ComplexityBadge
               timeComplexity="O(|C|·d)"
               spaceComplexity="O(|C|·d)"
-              note="|C|=8 categories, d=384 — O(3072) per email"
+              note="|C| categories, d=384 per email"
               delay={15}
             />
           </div>
