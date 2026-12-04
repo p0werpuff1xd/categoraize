@@ -47,11 +47,11 @@ When an email comes in from a professor or department head,
 the system gives it an automatic priority boost.
 This is part of the scoring — it's not just what the email says, but who sent it."
 
-> 1:05 — Label Studio on screen
-"And this is Label Studio — our annotation interface.
-Every time you correct a misclassified email, you're feeding the system.
-That correction triggers a live update to the classifier — no retraining, no waiting.
-The system learns from you in real time."
+> 1:05 — Classifier Tester on screen
+"And this is the Classifier Tester — type any email text and the system returns
+live SBERT output: the category it assigns, the detected language,
+similarity scores for every category, and response latency.
+This is how you verify the model is reading your emails the way you expect."
 
 ---
 
@@ -74,13 +74,12 @@ Your own categories would show up here instead."
 > 1:50 — BIO tag chips animating
 "Step two: the Bi-LSTM-CRF tagger.
 
-While SBERT handles the category, a separate neural network reads the email
-word by word and labels each token with a BIO tag:
-B-TASK marks the beginning of a task, I-TASK continues it.
-B-DATE and I-DATE capture deadlines.
+Watch the tokens for 'Could you review slides 6 and 7 next week?'
+'Could you review slides' are tagged B-TASK, I-TASK, I-TASK, I-TASK — a task span.
+'next' is B-DATE, 'week' is I-DATE — a deadline span.
 Everything else is O — outside any named entity.
 
-If a deadline is detected, the priority score gets a plus-two boost automatically.
+Finding 'next week' as a DATE triggers a plus-two priority boost automatically.
 No rules, no keywords — the model learned what deadlines look like
 from annotated Taglish, Filipino, and English examples."
 
@@ -112,17 +111,17 @@ The system shows you its work:
 the SBERT category match, the BIO-detected deadline, the sender role weight,
 and the final priority score — all computed in one pipeline pass."
 
-> 3:30 — SBERT score section animates
-"First the category: SBERT compares the email's embedding to each of your category centroids.
-The winning category in this demo is 'Work Tasks' — scoring 0.52.
-The runner-up is 'Meetings' at 0.24 — a clear margin, so the system is confident.
-These are the categories we defined for our inbox. You'd define your own."
+> 3:30 — SBERT panel animates
+"This email is a Lazada parcel notification — written in Taglish.
+SBERT encodes it and compares against every category centroid.
+Orders wins at 0.47 — the system recognized it as a delivery update.
+The runner-up is Promotions at 0.22. Clear margin, confident result."
 
 > 3:50 — BIO tagger section animates
-"Then deadline detection: the Bi-LSTM-CRF found 'review by next week' —
-B-DATE on 'next', I-DATE on 'week'.
-That detection adds two points to the priority score.
-Without it, this email would be P3. With it — P1."
+"Then deadline detection: the Bi-LSTM-CRF scans every token.
+Most are tagged O — outside any entity.
+But 'today' gets B-DATE — a deadline detected right there.
+That adds two points to the priority score. Final verdict: P4-High."
 
 > 4:10 — Rocchio / full score section
 "Finally the complete score: category base, deadline boost, sender role, VIP flag.
@@ -141,7 +140,7 @@ The only thing you configure is who gets a role boost in Contacts."
 
 Here are three semantically identical emails:
 one in English, one in Filipino, one in Taglish.
-All three get classified as 'work_tasks'. All three are P2.
+All three get classified as 'work_tasks' — the system returns scores of 0.52, 0.49, and 0.51 respectively.
 
 SBERT was trained on over fifty languages simultaneously —
 so 'send the report' in English, 'ipadala ang ulat' in Filipino,

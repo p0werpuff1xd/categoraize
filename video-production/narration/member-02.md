@@ -21,13 +21,12 @@ Your own categories would show up here instead."
 > 1:50 *(BIO tag chips animating)*
 "Step two: the Bi-LSTM-CRF tagger.
 
-While SBERT handles the category, a separate neural network reads the email
-word by word and labels each token with a BIO tag:
-B-TASK marks the beginning of a task, I-TASK continues it.
-B-DATE and I-DATE capture deadlines.
+Watch the tokens for 'Could you review slides 6 and 7 next week?'
+'Could you review slides' are tagged B-TASK, I-TASK, I-TASK, I-TASK — a task span.
+'next' is B-DATE, 'week' is I-DATE — a deadline span.
 Everything else is O — outside any named entity.
 
-If a deadline is detected, the priority score gets a plus-two boost automatically.
+Finding 'next week' as a DATE triggers a plus-two priority boost automatically.
 No rules, no keywords — the model learned what deadlines look like
 from annotated Taglish, Filipino, and English examples."
 

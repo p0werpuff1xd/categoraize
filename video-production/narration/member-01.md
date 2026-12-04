@@ -34,11 +34,11 @@ When an email comes in from a professor or department head,
 the system gives it an automatic priority boost.
 This is part of the scoring — it's not just what the email says, but who sent it."
 
-> 1:05 *(Label Studio on screen)*
-"And this is Label Studio — our annotation interface.
-Every time you correct a misclassified email, you're feeding the system.
-That correction triggers a live update to the classifier — no retraining, no waiting.
-The system learns from you in real time."
+> 1:05 *(Classifier Tester on screen)*
+"And this is the Classifier Tester — type any email text and the system returns
+live SBERT output: the category it assigns, the detected language,
+similarity scores for every category, and response latency.
+This is how you verify the model is reading your emails the way you expect."
 
 ---
 

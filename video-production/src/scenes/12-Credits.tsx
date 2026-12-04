@@ -121,7 +121,7 @@ export const CreditsScene: React.FC = () => {
               marginBottom: 12,
             }}
           >
-            NLP Final Project · DLSU-D · 2024–2025
+            NLP Final Project · DLSU-D · 2025–2026
           </div>
           <div
             style={{
@@ -167,11 +167,10 @@ export const CreditsScene: React.FC = () => {
         {phase3 && (
           <div style={{ display: "flex", gap: 16, justifyContent: "center" }}>
             <StatPill label="Emails" value="430" delay={510} />
-            <StatPill label="Categories" value="8" delay={525} />
-            <StatPill label="Languages" value="3" delay={540} />
-            <StatPill label="Accuracy" value="77%" delay={555} />
-            <StatPill label="Improvement" value="+9pp" delay={570} />
-            <StatPill label="Macro-F1" value="0.770" delay={585} />
+            <StatPill label="Languages" value="3" delay={525} />
+            <StatPill label="Accuracy" value="77%" delay={540} />
+            <StatPill label="Improvement" value="+9pp" delay={555} />
+            <StatPill label="Macro-F1" value="0.770" delay={570} />
           </div>
         )}
 
