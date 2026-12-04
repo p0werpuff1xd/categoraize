@@ -127,6 +127,9 @@
           },
           "style": {
             "useImportType": "off"
+          },
+          "suspicious": {
+            "noApproximativeNumericConstant": "off"
           }
         }
       }

@@ -158,20 +158,20 @@ export const FinalShowcaseScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Phase boundaries (900 frames total = 30s)
-  const phase2 = frame >= 180;  // SBERT explanation
-  const phase3 = frame >= 390;  // Bi-LSTM-CRF explanation
-  const phase4 = frame >= 580;  // Rocchio explanation
-  const phase5 = frame >= 760;  // All 3 annotated together
+  // Phase boundaries (1500 frames total = 50s)
+  const phase2 = frame >= 300;  // SBERT explanation
+  const phase3 = frame >= 650;  // Bi-LSTM-CRF explanation
+  const phase4 = frame >= 970;  // Rocchio explanation
+  const phase5 = frame >= 1270; // All 3 annotated together
 
   // Inbox column width: full → 60% when panel slides in
   const panelOpen = phase2 && !phase5;
   const inboxWidthPct = panelOpen
-    ? interpolate(frame, [180, 240], [100, 60], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    ? interpolate(frame, [300, 400], [100, 60], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
     : 100;
 
-  const panelProg = sp(frame, fps, 190, { damping: 22, stiffness: 50 });
-  const p5prog = sp(frame, fps, 760, { damping: 20, stiffness: 50 });
+  const panelProg = sp(frame, fps, 310, { damping: 22, stiffness: 50 });
+  const p5prog = sp(frame, fps, 1270, { damping: 20, stiffness: 50 });
 
   return (
     <AbsoluteFill style={{ background: BRAND.bg, overflow: "hidden" }}>
@@ -246,7 +246,7 @@ export const FinalShowcaseScene: React.FC = () => {
 
           {/* ── Phase 4: show email detail screenshot instead ── */}
           {phase4 && !phase5 && (
-            <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [580, 630], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+            <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [970, 1030], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
               <Img src={staticFile("email-detail.png")} style={{ width: "100%", display: "block" }} />
               <Spot xPct={0}  yPct={42} wPct={72}  hPct={12} color={BRAND.teal}  delay={30}  label="Correct label → triggers Rocchio update" />
               <Spot xPct={0}  yPct={18} wPct={80}  hPct={22} color={BRAND.amber} delay={50}  label="Why this priority: scoring breakdown" labelPos="top" />

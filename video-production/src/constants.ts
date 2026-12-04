@@ -25,23 +25,17 @@ export const BRAND = {
   white: "#FFFFFF",
 };
 
-// Scene durations in frames (at 30fps)
+// Scene durations in frames (at 30fps) — 6-scene live-system-focused composition
 export const SCENES = {
-  COLD_OPEN:         { start: 0,     frames: 600  }, // 20s
-  RESEARCH_PROBLEM:  { start: 600,   frames: 900  }, // 30s
-  DATASET:           { start: 1500,  frames: 1200 }, // 40s
-  NLP_PIPELINE:      { start: 2700,  frames: 900  }, // 30s
-  MULTILINGUAL:      { start: 3600,  frames: 900  }, // 30s
-  COMPARISON:        { start: 4500,  frames: 1200 }, // 40s
-  FEEDBACK:          { start: 5700,  frames: 900  }, // 30s
-  ROBUSTNESS:        { start: 6600,  frames: 900  }, // 30s
-  EVALUATION:        { start: 7500,  frames: 1500 }, // 50s
-  CONTRIBUTION:      { start: 9000,  frames: 600  }, // 20s
-  FINAL_SHOWCASE:    { start: 9600,  frames: 900  }, // 30s
-  CREDITS:           { start: 10500, frames: 600  }, // 20s
+  COLD_OPEN:      { start:    0, frames:  600 }, // 20s
+  SYSTEM_TOUR:    { start:  600, frames:  900 }, // 30s
+  NLP_PIPELINE:   { start: 1500, frames: 1200 }, // 40s
+  INBOX_SHOWCASE: { start: 2700, frames: 1500 }, // 50s
+  LIVE_DEMO:      { start: 4200, frames:  900 }, // 30s
+  CREDITS:        { start: 5100, frames:  450 }, // 15s
 } as const;
 
-export const TOTAL_FRAMES = 11100; // ~6:10 silent master, expandable with voiceover
+export const TOTAL_FRAMES = 5550; // ~3:05 live-system demo
 
 // VERIFIED EXPERIMENTAL DATA
 // Source: fastapi_core/eval/results/B{1..4}_test.json
